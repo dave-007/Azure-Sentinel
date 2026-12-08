@@ -1,0 +1,576 @@
+{
+    "name": "PaloAltoCortexXDR_Alerts_CL",
+    "type": "Microsoft.OperationalInsights/workspaces/tables",
+    "apiVersion": "2022-10-01",
+    "tags": {
+        "StreamName": "Custom-CortexXdrStreamAlerts"
+    },
+    "properties": {
+        "schema": {
+            "name": "PaloAltoCortexXDR_Alerts_CL",
+            "description": "Palo Alto Cortex XDR logs",
+            "columns": [
+                {
+                    "name": "TimeGenerated",
+                    "type": "datetime",
+                    "isDefaultDisplay": true
+                },
+                {
+                    "name": "ConnectorName",
+                    "type": "string",
+                    "description": "Connector name"
+                },
+                {
+                    "name": "ExternalId",
+                    "type": "string",
+                    "description": "External id"
+                },
+                {
+                    "name": "Severity",
+                    "type": "string",
+                    "description": "Severity"
+                },
+                {
+                    "name": "MatchingStatus",
+                    "type": "string",
+                    "description": "Matching status"
+                },
+                {
+                    "name": "EndMatchAttempt",
+                    "type": "datetime",
+                    "description": "End match attempt"
+                },
+                {
+                    "name": "LocalInsert",
+                    "type": "datetime",
+                    "description": "Local insert"
+                },
+                {
+                    "name": "BiocIndicator",
+                    "type": "string",
+                    "description": "Bioc indicator"
+                },
+                {
+                    "name": "MatchingServiceRuleId",
+                    "type": "string",
+                    "description": "Matching service rule id"
+                },
+                {
+                    "name": "AttemptCounter",
+                    "type": "int",
+                    "description": "Attempt counter"
+                },
+                {
+                    "name": "Whitelisted",
+                    "type": "boolean",
+                    "description": "Whitelisted"
+                },
+                {
+                    "name": "Starred",
+                    "type": "boolean",
+                    "description": "Starred"
+                },
+                {
+                    "name": "MitreTechniqueIdAndName",
+                    "type": "dynamic",
+                    "description": "Mitre technique id and name"
+                },
+                {
+                    "name": "MitreTacticIdAndName",
+                    "type": "dynamic",
+                    "description": "Mitre tactic id and name"
+                },
+                {
+                    "name": "AgentVersion",
+                    "type": "string",
+                    "description": "Agent version"
+                },
+                {
+                    "name": "AgentFQDN",
+                    "type": "string",
+                    "description": "Agent fqdn"
+                },
+                {
+                    "name": "AgentOSType",
+                    "type": "string",
+                    "description": "Agent os type"
+                },
+                {
+                    "name": "AgentDataCollectionStatus",
+                    "type": "boolean",
+                    "description": "Agent data collection status"
+                },
+                {
+                    "name": "MacAddress",
+                    "type": "string",
+                    "description": "Mac address"
+                },
+                {
+                    "name": "AlertId",
+                    "type": "string",
+                    "description": "Alert id"
+                },
+                {
+                    "name": "DetectionTimestamp",
+                    "type": "datetime",
+                    "description": "Detection timestamp"
+                },
+                {
+                    "name": "Name",
+                    "type": "string",
+                    "description": "Name"
+                },
+                {
+                    "name": "Category",
+                    "type": "string",
+                    "description": "Category"
+                },
+                {
+                    "name": "EndpointId",
+                    "type": "string",
+                    "description": "Endpoint id"
+                },
+                {
+                    "name": "Description",
+                    "type": "string",
+                    "description": "Description"
+                },
+                {
+                    "name": "HostIp",
+                    "type": "string",
+                    "description": "Host ip"
+                },
+                {
+                    "name": "HostName",
+                    "type": "string",
+                    "description": "Host name"
+                },
+                {
+                    "name": "Source",
+                    "type": "string",
+                    "description": "Source"
+                },
+                {
+                    "name": "Action",
+                    "type": "string",
+                    "description": "Action"
+                },
+                {
+                    "name": "ActionPretty",
+                    "type": "string",
+                    "description": "Action pretty"
+                },
+                {
+                    "name": "CausalityActorCausalityId",
+                    "type": "string",
+                    "description": "Causality actor causality id"
+                },
+                {
+                    "name": "CausalityActorProcessCommandLine",
+                    "type": "string",
+                    "description": "Causality actor process command line"
+                },
+                {
+                    "name": "CausalityActorProcessImageMd5",
+                    "type": "string",
+                    "description": "Causality actor process image md5"
+                },
+                {
+                    "name": "CausalityActorProcessImageName",
+                    "type": "string",
+                    "description": "Causality actor process image name"
+                },
+                {
+                    "name": "CausalityActorProcessImagePath",
+                    "type": "string",
+                    "description": "Causality actor process image path"
+                },
+                {
+                    "name": "CausalityActorProcessImageSha256",
+                    "type": "string",
+                    "description": "Causality actor process image sha256"
+                },
+                {
+                    "name": "CausalityActorProcessSignatureStatus",
+                    "type": "string",
+                    "description": "Causality actor process signature status"
+                },
+                {
+                    "name": "IdentityType",
+                    "type": "string",
+                    "description": "Identity type"
+                },
+                {
+                    "name": "OperationName",
+                    "type": "string",
+                    "description": "Operation name"
+                },
+                {
+                    "name": "CloudProvider",
+                    "type": "string",
+                    "description": "Cloud provider"
+                },
+                {
+                    "name": "ResourceType",
+                    "type": "string",
+                    "description": "Resource type"
+                },
+                {
+                    "name": "ClusterName",
+                    "type": "string",
+                    "description": "Cluster name"
+                },
+                {
+                    "name": "ContainerId",
+                    "type": "string",
+                    "description": "Container id"
+                },
+                {
+                    "name": "ActionCountry",
+                    "type": "string",
+                    "description": "Action country"
+                },
+                {
+                    "name": "DnsQueryName",
+                    "type": "string",
+                    "description": "Dns query name"
+                },
+                {
+                    "name": "FwEmailRecipient",
+                    "type": "string",
+                    "description": "Fw email recipient"
+                },
+                {
+                    "name": "FwEmailSender",
+                    "type": "string",
+                    "description": "Fw email sender"
+                },
+                {
+                    "name": "FwEmailSubject",
+                    "type": "string",
+                    "description": "Fw email subject"
+                },
+                {
+                    "name": "EventType",
+                    "type": "string",
+                    "description": "Event type"
+                },
+                {
+                    "name": "ActionFileMacroSha256",
+                    "type": "string",
+                    "description": "Action file macro sha256"
+                },
+                {
+                    "name": "ActionFileMd5",
+                    "type": "string",
+                    "description": "Action file md5"
+                },
+                {
+                    "name": "ActionFileName",
+                    "type": "string",
+                    "description": "Action file name"
+                },
+                {
+                    "name": "ActionFilePath",
+                    "type": "string",
+                    "description": "Action file path"
+                },
+                {
+                    "name": "ActionFileSha256",
+                    "type": "string",
+                    "description": "Action file sha256"
+                },
+                {
+                    "name": "FwRuleId",
+                    "type": "string",
+                    "description": "Fw rule id"
+                },
+                {
+                    "name": "FwRule",
+                    "type": "string",
+                    "description": "Fw rule"
+                },
+                {
+                    "name": "ImageName",
+                    "type": "string",
+                    "description": "Image name"
+                },
+                {
+                    "name": "ActorProcessImageName",
+                    "type": "string",
+                    "description": "Actor process image name"
+                },
+                {
+                    "name": "ActorProcessCommandLine",
+                    "type": "string",
+                    "description": "Actor process command line"
+                },
+                {
+                    "name": "ActorProcessImageMd5",
+                    "type": "string",
+                    "description": "Actor process image md5"
+                },
+                {
+                    "name": "ActorProcessImagePath",
+                    "type": "string",
+                    "description": "Actor process image path"
+                },
+                {
+                    "name": "ActorProcessOsPid",
+                    "type": "int",
+                    "description": "Actor process os pid"
+                },
+                {
+                    "name": "ActorProcessImageSha256",
+                    "type": "string",
+                    "description": "Actor process image sha256"
+                },
+                {
+                    "name": "ActorProcessSignatureStatus",
+                    "type": "string",
+                    "description": "Actor process signature status"
+                },
+                {
+                    "name": "ActorProcessSignatureVendor",
+                    "type": "string",
+                    "description": "Actor process signature vendor"
+                },
+                {
+                    "name": "ActorThreadThreadId",
+                    "type": "string",
+                    "description": "Actor thread thread id"
+                },
+                {
+                    "name": "ActionLocalIp",
+                    "type": "string",
+                    "description": "Action local ip"
+                },
+                {
+                    "name": "ActionLocalPort",
+                    "type": "int",
+                    "description": "Action local port"
+                },
+                {
+                    "name": "ModuleId",
+                    "type": "string",
+                    "description": "Module id"
+                },
+                {
+                    "name": "OsActorProcessCommandLine",
+                    "type": "string",
+                    "description": "Os actor process command line"
+                },
+                {
+                    "name": "OsActorThreadThreadId",
+                    "type": "string",
+                    "description": "Os actor thread thread id"
+                },
+                {
+                    "name": "OsActorProcessImageName",
+                    "type": "string",
+                    "description": "Os actor process image name"
+                },
+                {
+                    "name": "OsActorProcessOsPid",
+                    "type": "int",
+                    "description": "Os actor process os pid"
+                },
+                {
+                    "name": "OsActorProcessImageSha256",
+                    "type": "string",
+                    "description": "Os actor process image sha256"
+                },
+                {
+                    "name": "OsActorProcessSignatureStatus",
+                    "type": "string",
+                    "description": "Os actor process signature status"
+                },
+                {
+                    "name": "OsActorProcessSignatureVendor",
+                    "type": "string",
+                    "description": "Os actor process signature vendor"
+                },
+                {
+                    "name": "OsActorEffectiveUsername",
+                    "type": "string",
+                    "description": "Os actor effective username"
+                },
+                {
+                    "name": "ActionProcessSignatureStatus",
+                    "type": "string",
+                    "description": "Action process signature status"
+                },
+                {
+                    "name": "ActionProcessSignatureVendor",
+                    "type": "string",
+                    "description": "Action process signature vendor"
+                },
+                {
+                    "name": "ActionRegistryData",
+                    "type": "dynamic",
+                    "description": "Action registry data"
+                },
+                {
+                    "name": "ActionRegistryFullKey",
+                    "type": "string",
+                    "description": "Action registry full key"
+                },
+                {
+                    "name": "ActionExternalHostname",
+                    "type": "string",
+                    "description": "Action external hostname"
+                },
+                {
+                    "name": "ActionRemoteIp",
+                    "type": "string",
+                    "description": "Action remote ip"
+                },
+                {
+                    "name": "ActionRemotePort",
+                    "type": "int",
+                    "description": "Action remote port"
+                },
+                {
+                    "name": "ActionProcessImageCommandLine",
+                    "type": "string",
+                    "description": "Action process image command line"
+                },
+                {
+                    "name": "ActionProcessImageName",
+                    "type": "string",
+                    "description": "Action process image name"
+                },
+                {
+                    "name": "ActionProcessImageSha256",
+                    "type": "string",
+                    "description": "Action process image sha256"
+                },
+                {
+                    "name": "FwUrlDomain",
+                    "type": "string",
+                    "description": "Fw url domain"
+                },
+                {
+                    "name": "UserAgent",
+                    "type": "string",
+                    "description": "User agent"
+                },
+                {
+                    "name": "AlertDomain",
+                    "type": "string",
+                    "description": "Alert domain"
+                },
+                {
+                    "name": "EventId",
+                    "type": "string",
+                    "description": "Event id"
+                },
+                {
+                    "name": "EventTimestamp",
+                    "type": "datetime",
+                    "description": "Event timestamp"
+                },
+                {
+                    "name": "ActorProcessInstanceId",
+                    "type": "string",
+                    "description": "Actor process instance id"
+                },
+                {
+                    "name": "ActorProcessCausalityId",
+                    "type": "string",
+                    "description": "Actor process causality id"
+                },
+                {
+                    "name": "ActorCausalityId",
+                    "type": "string",
+                    "description": "Actor causality id"
+                },
+                {
+                    "name": "ActionRegistryKeyName",
+                    "type": "string",
+                    "description": "Action registry key name"
+                },
+                {
+                    "name": "ActionRegistryValueName",
+                    "type": "string",
+                    "description": "Action registry value name"
+                },
+                {
+                    "name": "ActionLocalIpV6",
+                    "type": "string",
+                    "description": "Action local ip v6"
+                },
+                {
+                    "name": "ActionRemoteIpV6",
+                    "type": "string",
+                    "description": "Action remote ip v6"
+                },
+                {
+                    "name": "ActionProcessInstanceId",
+                    "type": "string",
+                    "description": "Action process instance id"
+                },
+                {
+                    "name": "ActionProcessCausalityId",
+                    "type": "string",
+                    "description": "Action process causality id"
+                },
+                {
+                    "name": "OsActorProcessImagePath",
+                    "type": "string",
+                    "description": "Os actor process image path"
+                },
+                {
+                    "name": "OsActorProcessCausalityId",
+                    "type": "string",
+                    "description": "Os actor process causality id"
+                },
+                {
+                    "name": "OsActorCausalityId",
+                    "type": "string",
+                    "description": "Os actor causality id"
+                },
+                {
+                    "name": "ContainerName",
+                    "type": "string",
+                    "description": "Container name"
+                },
+                {
+                    "name": "Namespace",
+                    "type": "string",
+                    "description": "Namespace"
+                },
+                {
+                    "name": "DstActionExternalHostname",
+                    "type": "string",
+                    "description": "Dst action external hostname"
+                },
+                {
+                    "name": "DstActionExternalPort",
+                    "type": "int",
+                    "description": "Dst action external port"
+                },
+                {
+                    "name": "ImageId",
+                    "type": "string",
+                    "description": "Image id"
+                },
+                {
+                    "name": "MaliciousUrls",
+                    "type": "dynamic",
+                    "description": "Malicious urls"
+                },
+                {
+                    "name": "FwIsPhishing",
+                    "type": "boolean",
+                    "description": "Fw is phishing"
+                },
+                {
+                    "name": "UserName",
+                    "type": "string",
+                    "description": "User name"
+                }
+            ]
+        }
+    }
+}

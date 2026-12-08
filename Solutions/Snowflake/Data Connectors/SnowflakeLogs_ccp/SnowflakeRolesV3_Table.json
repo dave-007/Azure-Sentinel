@@ -1,0 +1,85 @@
+{
+  "name": "SnowflakeRolesV3_CL",
+  "type": "Microsoft.OperationalInsights/workspaces/tables",
+  "apiVersion": "2022-10-01",
+  "tags": {
+    "StreamName": "Custom-SnowflakeRolesV3_CL",
+    "DataSource": "Snowflake",
+    "Category": "Security"
+  },
+  "properties": {
+    "retentionInDays": 180,
+    "schema": {
+      "name": "SnowflakeRolesV3_CL",
+      "description": "Snowflake Roles Data",
+      "columns": [
+        {
+          "name": "TimeGenerated",
+          "type": "datetime",
+          "isDefaultDisplay": true,
+          "description": "Time the record was ingested into the workspace; set by the data collection rule at ingestion, not the Snowflake event time."
+        },
+        {
+          "name": "RoleId",
+          "type": "string",
+          "description": "Internal identifier Snowflake assigned to the role."
+        },
+        {
+          "name": "CreatedOn",
+          "type": "string",
+          "description": "Time the role was created."
+        },
+        {
+          "name": "DeletedOn",
+          "type": "string",
+          "description": "Time the role was dropped, if it no longer exists."
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "description": "Name of the role."
+        },
+        {
+          "name": "Comment",
+          "type": "string",
+          "description": "Free-text comment recorded against the role."
+        },
+        {
+          "name": "Owner",
+          "type": "string",
+          "description": "Role that owns this role."
+        },
+        {
+          "name": "RoleType",
+          "type": "string",
+          "description": "Category of the role, such as ROLE, DATABASE_ROLE or INSTANCE_ROLE."
+        },
+        {
+          "name": "RoleDatabaseName",
+          "type": "string",
+          "description": "Database the role belongs to, for database roles."
+        },
+        {
+          "name": "RoleInstanceId",
+          "type": "string",
+          "description": "Identifier of the instance the role belongs to, for instance roles."
+        },
+        {
+          "name": "OwnerRoleType",
+          "type": "string",
+          "description": "Type of the role that owns this role."
+        },
+        {
+          "name": "IsFromOrganizationUserGroup",
+          "type": "string",
+          "description": "Whether the role originates from an organization user group."
+        },
+        {
+          "name": "SnowflakeAccountIdentifier",
+          "type": "string",
+          "description": "Snowflake account identifier configured for this connection; hard-coded on every record so it can be differentiated."
+        }
+      ]
+    }
+  }
+}

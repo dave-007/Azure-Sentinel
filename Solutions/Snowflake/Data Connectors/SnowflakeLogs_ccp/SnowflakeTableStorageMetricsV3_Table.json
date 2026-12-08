@@ -1,0 +1,180 @@
+{
+  "name": "SnowflakeTableStorageMetricsV3_CL",
+  "type": "Microsoft.OperationalInsights/workspaces/tables",
+  "apiVersion": "2022-10-01",
+  "tags": {
+    "StreamName": "Custom-SnowflakeTableStorageMetricsV3_CL",
+    "DataSource": "Snowflake",
+    "Category": "Security"
+  },
+  "properties": {
+    "retentionInDays": 180,
+    "schema": {
+      "name": "SnowflakeTableStorageMetricsV3_CL",
+      "description": "Snowflake Table Storage Metrics Data",
+      "columns": [
+        {
+          "name": "TimeGenerated",
+          "type": "datetime",
+          "isDefaultDisplay": true,
+          "description": "Time the record was ingested into the workspace; set by the data collection rule at ingestion, not the Snowflake event time."
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "description": "Internal identifier of the table these storage metrics describe."
+        },
+        {
+          "name": "TableName",
+          "type": "string",
+          "description": "Name of the table these storage metrics describe."
+        },
+        {
+          "name": "TableSchemaId",
+          "type": "string",
+          "description": "Internal identifier of the schema containing the table."
+        },
+        {
+          "name": "TableSchema",
+          "type": "string",
+          "description": "Schema containing the table."
+        },
+        {
+          "name": "TableCatalogId",
+          "type": "string",
+          "description": "Internal identifier of the database containing the table."
+        },
+        {
+          "name": "TableCatalog",
+          "type": "string",
+          "description": "Database containing the table."
+        },
+        {
+          "name": "CloneGroupId",
+          "type": "string",
+          "description": "Identifier shared by tables that are clones of one another."
+        },
+        {
+          "name": "IsTransient",
+          "type": "string",
+          "description": "Whether the table is transient and therefore has no Fail-safe period."
+        },
+        {
+          "name": "ActiveBytes",
+          "type": "string",
+          "description": "Storage consumed by the table's active data, in bytes."
+        },
+        {
+          "name": "TimeTravelBytes",
+          "type": "string",
+          "description": "Storage retained for Time Travel on the table, in bytes."
+        },
+        {
+          "name": "FailsafeBytes",
+          "type": "string",
+          "description": "Storage retained in Fail-safe for the table, in bytes."
+        },
+        {
+          "name": "RetainedForCloneBytes",
+          "type": "string",
+          "description": "Storage retained because clones still reference the data, in bytes."
+        },
+        {
+          "name": "Deleted",
+          "type": "string",
+          "description": "Whether the table has been dropped."
+        },
+        {
+          "name": "TableCreated",
+          "type": "string",
+          "description": "Time the table was created."
+        },
+        {
+          "name": "TableDropped",
+          "type": "string",
+          "description": "Time the table was dropped, if applicable."
+        },
+        {
+          "name": "TableEnteredFailsafe",
+          "type": "string",
+          "description": "Time the table's data entered Fail-safe."
+        },
+        {
+          "name": "SchemaCreated",
+          "type": "string",
+          "description": "Time the containing schema was created."
+        },
+        {
+          "name": "SchemaDropped",
+          "type": "string",
+          "description": "Time the containing schema was dropped, if applicable."
+        },
+        {
+          "name": "CatalogCreated",
+          "type": "string",
+          "description": "Time the containing database was created."
+        },
+        {
+          "name": "CatalogDropped",
+          "type": "string",
+          "description": "Time the containing database was dropped, if applicable."
+        },
+        {
+          "name": "Comment",
+          "type": "string",
+          "description": "Free-text comment recorded against the table."
+        },
+        {
+          "name": "InstanceId",
+          "type": "string",
+          "description": "Identifier of the instance the table belongs to."
+        },
+        {
+          "name": "ArchiveStorageCoolActiveBytes",
+          "type": "string",
+          "description": "Active data held in cool archive storage, in bytes."
+        },
+        {
+          "name": "ArchiveStorageColdActiveBytes",
+          "type": "string",
+          "description": "Active data held in cold archive storage, in bytes."
+        },
+        {
+          "name": "ArchiveStorageCoolTimeTravelBytes",
+          "type": "string",
+          "description": "Time Travel data held in cool archive storage, in bytes."
+        },
+        {
+          "name": "ArchiveStorageColdTimeTravelBytes",
+          "type": "string",
+          "description": "Time Travel data held in cold archive storage, in bytes."
+        },
+        {
+          "name": "ArchiveStorageCoolFailsafeBytes",
+          "type": "string",
+          "description": "Fail-safe data held in cool archive storage, in bytes."
+        },
+        {
+          "name": "ArchiveStorageColdFailsafeBytes",
+          "type": "string",
+          "description": "Fail-safe data held in cold archive storage, in bytes."
+        },
+        {
+          "name": "ArchiveStorageCoolEarlyDeletionPenaltyBytes",
+          "type": "string",
+          "description": "Volume charged as an early deletion penalty in cool archive storage, in bytes."
+        },
+        {
+          "name": "ArchiveStorageColdEarlyDeletionPenaltyBytes",
+          "type": "string",
+          "description": "Volume charged as an early deletion penalty in cold archive storage, in bytes."
+        },
+        {
+          "name": "SnowflakeAccountIdentifier",
+          "type": "string",
+          "description": "Snowflake account identifier configured for this connection; hard-coded on every record so it can be differentiated."
+        }
+      ]
+    }
+  }
+}

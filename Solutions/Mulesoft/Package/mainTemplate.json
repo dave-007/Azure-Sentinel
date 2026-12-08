@@ -27,13 +27,27 @@
       "metadata": {
         "description": "Workspace name for Log Analytics where Microsoft Sentinel is setup"
       }
+    },
+    "resourceGroupName": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().name]",
+      "metadata": {
+        "description": "resource group name where Microsoft Sentinel is setup"
+      }
+    },
+    "subscription": {
+      "type": "string",
+      "defaultValue": "[last(split(subscription().id, '/'))]",
+      "metadata": {
+        "description": "subscription id where Microsoft Sentinel is setup"
+      }
     }
   },
   "variables": {
     "email": "support@microsoft.com",
     "_email": "[variables('email')]",
     "_solutionName": "Mulesoft",
-    "_solutionVersion": "3.0.1",
+    "_solutionVersion": "3.2.2",
     "solutionId": "azuresentinel.azure-sentinel-solution-mulesoft",
     "_solutionId": "[variables('solutionId')]",
     "uiConfigId1": "MuleSoft",
@@ -45,11 +59,23 @@
     "dataConnectorTemplateSpecName1": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat(parameters('workspace'),'-dc-',uniquestring(variables('_dataConnectorContentId1'))))]",
     "dataConnectorVersion1": "1.0.0",
     "_dataConnectorcontentProductId1": "[concat(take(variables('_solutionId'),50),'-','dc','-', uniqueString(concat(variables('_solutionId'),'-','DataConnector','-',variables('_dataConnectorContentId1'),'-', variables('dataConnectorVersion1'))))]",
+    "workspaceResourceId": "[resourceId('microsoft.OperationalInsights/Workspaces', parameters('workspace'))]",
+    "dataConnectorCCPVersion": "3.2.2",
+    "_dataConnectorContentIdConnectorDefinition2": "MulesoftCloudhubPushConnector",
+    "dataConnectorTemplateNameConnectorDefinition2": "[concat(parameters('workspace'),'-dc-',uniquestring(variables('_dataConnectorContentIdConnectorDefinition2')))]",
+    "_dataConnectorContentIdConnections2": "MulesoftCloudhubPushConnectorConnections",
+    "dataConnectorTemplateNameConnections2": "[concat(parameters('workspace'),'-dc-',uniquestring(variables('_dataConnectorContentIdConnections2')))]",
+    "blanks": "[replace('b', 'b', '')]",
+    "_dataConnectorContentIdConnectorDefinition3": "MulesoftCloudhubConnector",
+    "dataConnectorTemplateNameConnectorDefinition3": "[concat(parameters('workspace'),'-dc-',uniquestring(variables('_dataConnectorContentIdConnectorDefinition3')))]",
+    "_dataConnectorContentIdConnections3": "MulesoftCloudhubConnectorConnections",
+    "dataConnectorTemplateNameConnections3": "[concat(parameters('workspace'),'-dc-',uniquestring(variables('_dataConnectorContentIdConnections3')))]",
+    "dataCollectionEndpointId3": "[concat('/subscriptions/',parameters('subscription'),'/resourceGroups/',parameters('resourceGroupName'),'/providers/Microsoft.Insights/dataCollectionEndpoints/',parameters('workspace'))]",
     "parserObject1": {
       "_parserName1": "[concat(parameters('workspace'),'/','MuleSoftCloudhub')]",
       "_parserId1": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), 'MuleSoftCloudhub')]",
       "parserTemplateSpecName1": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat(parameters('workspace'),'-pr-',uniquestring('MuleSoftCloudhub-Parser')))]",
-      "parserVersion1": "1.0.0",
+      "parserVersion1": "1.2.0",
       "parserContentId1": "MuleSoftCloudhub-Parser"
     },
     "_solutioncontentProductId": "[concat(take(variables('_solutionId'),50),'-','sl','-', uniqueString(concat(variables('_solutionId'),'-','Solution','-',variables('_solutionId'),'-', variables('_solutionVersion'))))]"
@@ -64,7 +90,7 @@
         "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
       ],
       "properties": {
-        "description": "Mulesoft data connector with template version 3.0.1",
+        "description": "Mulesoft data connector with template version 3.2.2",
         "mainTemplate": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
           "contentVersion": "[variables('dataConnectorVersion1')]",
@@ -80,7 +106,7 @@
               "properties": {
                 "connectorUiConfig": {
                   "id": "[variables('_uiConfigId1')]",
-                  "title": "MuleSoft Cloudhub (using Azure Functions)",
+                  "title": "MuleSoft Cloudhub",
                   "publisher": "MuleSoft",
                   "descriptionMarkdown": "The [MuleSoft Cloudhub](https://www.mulesoft.com/platform/saas/cloudhub-ipaas-cloud-based-integration) data connector provides the capability to retrieve logs from Cloudhub applications using the Cloudhub API and more events into Microsoft Sentinel through the REST API. The connector provides ability to get events which helps to examine potential security risks, analyze your team's use of collaboration, diagnose configuration problems and more.",
                   "additionalRequirementBanner": ">This data connector depends on a parser based on a Kusto Function to work as expected [**MuleSoftCloudhub**](https://aka.ms/sentinel-MuleSoftCloudhub-parser) which is deployed with the Microsoft Sentinel Solution.",
@@ -254,7 +280,7 @@
         "contentSchemaVersion": "3.0.0",
         "contentId": "[variables('_dataConnectorContentId1')]",
         "contentKind": "DataConnector",
-        "displayName": "MuleSoft Cloudhub (using Azure Functions)",
+        "displayName": "MuleSoft Cloudhub",
         "contentProductId": "[variables('_dataConnectorcontentProductId1')]",
         "id": "[variables('_dataConnectorcontentProductId1')]",
         "version": "[variables('dataConnectorVersion1')]"
@@ -298,7 +324,7 @@
       "kind": "GenericUI",
       "properties": {
         "connectorUiConfig": {
-          "title": "MuleSoft Cloudhub (using Azure Functions)",
+          "title": "MuleSoft Cloudhub",
           "publisher": "MuleSoft",
           "descriptionMarkdown": "The [MuleSoft Cloudhub](https://www.mulesoft.com/platform/saas/cloudhub-ipaas-cloud-based-integration) data connector provides the capability to retrieve logs from Cloudhub applications using the Cloudhub API and more events into Microsoft Sentinel through the REST API. The connector provides ability to get events which helps to examine potential security risks, analyze your team's use of collaboration, diagnose configuration problems and more.",
           "graphQueries": [
@@ -426,13 +452,2192 @@
     {
       "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
       "apiVersion": "2023-04-01-preview",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/', variables('dataConnectorTemplateNameConnectorDefinition2'), variables('dataConnectorCCPVersion'))]",
+      "location": "[parameters('workspace-location')]",
+      "dependsOn": [
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
+      ],
+      "properties": {
+        "contentId": "[variables('_dataConnectorContentIdConnectorDefinition2')]",
+        "displayName": "MuleSoft CloudHub Logs (Push Connector via Codeless Connector Framework)",
+        "contentKind": "DataConnector",
+        "mainTemplate": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "[variables('dataConnectorCCPVersion')]",
+          "parameters": {},
+          "variables": {},
+          "resources": [
+            {
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',variables('_dataConnectorContentIdConnectorDefinition2'))]",
+              "apiVersion": "2022-09-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectorDefinitions",
+              "location": "[parameters('workspace-location')]",
+              "kind": "Customizable",
+              "properties": {
+                "connectorUiConfig": {
+                  "id": "MulesoftCloudhubPushConnector",
+                  "title": "MuleSoft CloudHub Logs (Push Connector via Codeless Connector Framework)",
+                  "publisher": "Microsoft",
+                  "descriptionMarkdown": "Receive MuleSoft CloudHub application logs through the Azure Monitor Logs Ingestion API. Configure each application with a compatible custom asynchronous Log4j appender, or forward through an external collector that supports this API and the connector's schema. This connector deploys the receiving resources; it does not include a sender, discover applications, or call the CloudHub application/log APIs. Use the setup steps below to configure and validate your sender.",
+                  "graphQueriesTableName": "MuleSoftCloudhubLogs_CL",
+                  "graphQueries": [
+                    {
+                      "metricName": "Total logs received",
+                      "legend": "MuleSoft CloudHub Logs",
+                      "baseQuery": "{{graphQueriesTableName}}"
+                    },
+                    {
+                      "metricName": "Error logs",
+                      "legend": "Errors",
+                      "baseQuery": "{{graphQueriesTableName}} | where Level == 'ERROR' or Level == 'FATAL'"
+                    },
+                    {
+                      "metricName": "Warning logs",
+                      "legend": "Warnings",
+                      "baseQuery": "{{graphQueriesTableName}} | where Level == 'WARN' or Level == 'WARNING'"
+                    },
+                    {
+                      "metricName": "Exception logs",
+                      "legend": "Exceptions",
+                      "baseQuery": "{{graphQueriesTableName}} | where isnotempty(Exception)"
+                    }
+                  ],
+                  "sampleQueries": [
+                    {
+                      "description": "Summarize by log level",
+                      "query": "{{graphQueriesTableName}}\n| summarize count() by Level"
+                    },
+                    {
+                      "description": "Summarize by application",
+                      "query": "{{graphQueriesTableName}}\n| summarize count() by ApplicationDomainName"
+                    },
+                    {
+                      "description": "Summarize by logger",
+                      "query": "{{graphQueriesTableName}}\n| summarize count() by Logger"
+                    },
+                    {
+                      "description": "Summarize by worker",
+                      "query": "{{graphQueriesTableName}}\n| summarize count() by WorkerId"
+                    },
+                    {
+                      "description": "Get sample of 20 recent logs",
+                      "query": "{{graphQueriesTableName}}\n| take 20"
+                    }
+                  ],
+                  "dataTypes": [
+                    {
+                      "name": "MuleSoftCloudhubLogs_CL",
+                      "lastDataReceivedQuery": "MuleSoftCloudhubLogs_CL\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+                    }
+                  ],
+                  "connectivityCriteria": [
+                    {
+                      "type": "HasDataConnectors"
+                    },
+                    {
+                      "type": "IsConnectedQuery",
+                      "value": [
+                        "MuleSoftCloudhubLogs_CL | where TimeGenerated > ago(1h) | take 1"
+                      ]
+                    }
+                  ],
+                  "availability": {
+                    "isPreview": true,
+                    "status": 1
+                  },
+                  "permissions": {
+                    "resourceProvider": [
+                      {
+                        "provider": "Microsoft.OperationalInsights/workspaces",
+                        "permissionsDisplayText": "Read and Write permissions are required.",
+                        "providerDisplayName": "Workspace",
+                        "scope": "Workspace",
+                        "requiredPermissions": {
+                          "write": true,
+                          "read": true,
+                          "delete": false,
+                          "action": false
+                        }
+                      }
+                    ],
+                    "customs": [
+                      {
+                        "name": "Microsoft.Insights/dataCollectionEndpoints",
+                        "description": "Data Collection Endpoint is required for the modern push connector to receive data from the external security system."
+                      },
+                      {
+                        "name": "Microsoft.Insights/dataCollectionRules",
+                        "description": "Data Collection Rule is required to define the schema and transformations for incoming data."
+                      },
+                      {
+                        "name": "Microsoft.Authorization/roleAssignments",
+                        "description": "Role assignment is required to grant the Entra application permissions to send data to the Data Collection Rule."
+                      }
+                    ]
+                  },
+                  "instructionSteps": [
+                    {
+                      "title": "1. Deploy the receiving resources",
+                      "description": "Select Deploy to provision the receiving resources and obtain the configuration values below. Deployment does not configure MuleSoft applications or start forwarding logs. Your sender needs an Entra access token and Monitoring Metrics Publisher access on the DCR. See the [Logs Ingestion API overview](https://learn.microsoft.com/azure/azure-monitor/logs/logs-ingestion-api-overview).",
+                      "instructions": [
+                        {
+                          "type": "Markdown",
+                          "parameters": {
+                            "content": "Deploy the Log Analytics table, Data Collection Endpoint (DCE), Data Collection Rule (DCR), and Entra application with ingestion permissions."
+                          }
+                        },
+                        {
+                          "type": "DeployPushConnectorButton",
+                          "parameters": {
+                            "label": "Deploy MuleSoft CloudHub Logs receiving resources",
+                            "applicationDisplayName": "MuleSoft CloudHub Logs Push Connector"
+                          }
+                        },
+                        {
+                          "type": "Markdown",
+                          "parameters": {
+                            "content": "### Sender configuration\n\nCopy these values into your compatible appender or external collector. The DCR value below is its immutable ID, not its ARM resource ID. Use Entra application credentials, not MuleSoft Connected App credentials."
+                          }
+                        },
+                        {
+                          "type": "CopyableLabel",
+                          "parameters": {
+                            "fillWith": [
+                              "TenantId"
+                            ],
+                            "label": "Tenant ID (Directory ID)",
+                            "value": "{0}"
+                          }
+                        },
+                        {
+                          "type": "CopyableLabel",
+                          "parameters": {
+                            "fillWith": [
+                              "ApplicationId"
+                            ],
+                            "label": "Entra App Registration Application ID",
+                            "value": "{0}"
+                          }
+                        },
+                        {
+                          "type": "CopyableLabel",
+                          "parameters": {
+                            "fillWith": [
+                              "ApplicationSecret"
+                            ],
+                            "label": "Entra App Registration Secret",
+                            "value": "{0}"
+                          }
+                        },
+                        {
+                          "type": "CopyableLabel",
+                          "parameters": {
+                            "fillWith": [
+                              "DataCollectionEndpoint"
+                            ],
+                            "label": "Data Collection Endpoint Url",
+                            "value": "{0}"
+                          }
+                        },
+                        {
+                          "type": "CopyableLabel",
+                          "parameters": {
+                            "fillWith": [
+                              "DataCollectionRuleId"
+                            ],
+                            "label": "Data Collection Rule Immutable ID",
+                            "value": "{0}"
+                          }
+                        },
+                        {
+                          "type": "CopyableLabel",
+                          "parameters": {
+                            "fillWith": [],
+                            "label": "Stream Name",
+                            "value": "Custom-MuleSoftCloudhubLogs_CL"
+                          }
+                        },
+                        {
+                          "type": "InfoMessage",
+                          "parameters": {
+                            "text": "Store the client secret in protected application or collector configuration. Do not hardcode it in log4j2.xml or include it in logs.",
+                            "visible": true,
+                            "inline": true
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "title": "2. Configure application log forwarding",
+                      "description": "1. Choose a custom asynchronous Log4j appender that supports Azure Monitor Logs Ingestion, or send logs to an external collector that implements it. No ready-made sender is supplied with this connector; a generic HTTP appender alone does not implement Entra token refresh or schema mapping.\n2. Add the appender dependency to your Mule application's `pom.xml` and configure `src/main/resources/log4j2.xml` using that appender's instructions. Repeat for each application, or use your deployment automation. Follow the guide for your platform: [CloudHub 1.0](https://docs.mulesoft.com/cloudhub/custom-log-appender) or [CloudHub 2.0](https://docs.mulesoft.com/cloudhub-2/ch2-integrate-log-system). Do not use the 1.0 file/appender configuration unchanged on 2.0.\n3. Configure the sender with the tenant ID, client ID, protected client secret, DCE URL, DCR immutable ID and stream name from step 1. It must acquire and refresh an Entra token with scope `https://monitor.azure.com/.default`, then POST a JSON array to `{DCE}/dataCollectionRules/{DCR-immutable-ID}/streams/Custom-MuleSoftCloudhubLogs_CL?api-version=2023-01-01` with `Authorization: Bearer <token>` and `Content-Type: application/json`.\n4. Map records to the DCR fields: `EventTime` (UTC timestamp), `Level`, `Logger`, `Message`, `Thread`, `Exception`, `ApplicationDomainName`, `InstanceId`, `WorkerId`, `Environment`, `Region`, and `ApplicationData` (JSON object). Configure batching, retry/backoff and delivery monitoring in the sender. See [Logs Ingestion API examples](https://learn.microsoft.com/azure/azure-monitor/logs/tutorial-logs-ingestion-code).\n5. Deploy a test application and verify forwarding before rolling out to other applications or disabling existing logging."
+                    },
+                    {
+                      "title": "3. Verify ingestion",
+                      "description": "Generate a uniquely identifiable test log and confirm its message and application context in `MuleSoftCloudhubLogs_CL`:\n\n```kusto\nMuleSoftCloudhubLogs_CL\n| where TimeGenerated > ago(1h)\n| project TimeGenerated, ApplicationDomainName, Level, Message\n| take 10\n```\n\nIf the record is missing, inspect sender delivery errors: check the Entra token for 401, DCR permissions for 403, and the stream name and JSON field types for 400. Confirm connectivity to the DCE and token endpoint. Receiving-resource deployment alone does not confirm end-to-end ingestion."
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', variables('_dataConnectorContentIdConnectorDefinition2')))]",
+              "apiVersion": "2022-01-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+              "properties": {
+                "parentId": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectorDefinitions', variables('_dataConnectorContentIdConnectorDefinition2'))]",
+                "contentId": "[variables('_dataConnectorContentIdConnectorDefinition2')]",
+                "kind": "DataConnector",
+                "version": "[variables('dataConnectorCCPVersion')]",
+                "source": {
+                  "sourceId": "[variables('_solutionId')]",
+                  "name": "[variables('_solutionName')]",
+                  "kind": "Solution"
+                },
+                "author": {
+                  "name": "Microsoft",
+                  "email": "[variables('_email')]"
+                },
+                "support": {
+                  "name": "Microsoft Corporation",
+                  "email": "support@microsoft.com",
+                  "tier": "Microsoft",
+                  "link": "https://support.microsoft.com"
+                },
+                "dependencies": {
+                  "criteria": [
+                    {
+                      "version": "[variables('dataConnectorCCPVersion')]",
+                      "contentId": "[variables('_dataConnectorContentIdConnections2')]",
+                      "kind": "ResourcesDataConnector"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "MulesoftCloudhubLogsPushDCR",
+              "apiVersion": "2022-06-01",
+              "type": "Microsoft.Insights/dataCollectionRules",
+              "location": "[parameters('workspace-location')]",
+              "kind": "[variables('blanks')]",
+              "properties": {
+                "dataCollectionEndpointId": "[resourceId('Microsoft.Insights/dataCollectionEndpoints', 'MuleSoftLogsPush-DCE')]",
+                "streamDeclarations": {
+                  "Custom-MuleSoftCloudhubLogs_CL": {
+                    "columns": [
+                      {
+                        "name": "EventTime",
+                        "type": "datetime"
+                      },
+                      {
+                        "name": "Level",
+                        "type": "string"
+                      },
+                      {
+                        "name": "Logger",
+                        "type": "string"
+                      },
+                      {
+                        "name": "Message",
+                        "type": "string"
+                      },
+                      {
+                        "name": "Thread",
+                        "type": "string"
+                      },
+                      {
+                        "name": "Exception",
+                        "type": "string"
+                      },
+                      {
+                        "name": "ApplicationDomainName",
+                        "type": "string"
+                      },
+                      {
+                        "name": "InstanceId",
+                        "type": "string"
+                      },
+                      {
+                        "name": "WorkerId",
+                        "type": "string"
+                      },
+                      {
+                        "name": "Environment",
+                        "type": "string"
+                      },
+                      {
+                        "name": "Region",
+                        "type": "string"
+                      },
+                      {
+                        "name": "ApplicationData",
+                        "type": "dynamic"
+                      }
+                    ]
+                  }
+                },
+                "destinations": {
+                  "logAnalytics": [
+                    {
+                      "workspaceResourceId": "[variables('workspaceResourceId')]",
+                      "name": "clv2ws1"
+                    }
+                  ]
+                },
+                "dataFlows": [
+                  {
+                    "streams": [
+                      "Custom-MuleSoftCloudhubLogs_CL"
+                    ],
+                    "destinations": [
+                      "clv2ws1"
+                    ],
+                    "outputStream": "Custom-MuleSoftCloudhubLogs_CL",
+                    "transformKql": "source | extend TimeGenerated = iff(isnull(EventTime), now(), todatetime(EventTime)) | project TimeGenerated , EventTime , Level , Logger , Message , Thread , Exception , ApplicationDomainName , InstanceId , WorkerId , Environment , Region , ApplicationData"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "MuleSoftCloudhubLogs_CL",
+              "apiVersion": "2022-10-01",
+              "type": "Microsoft.OperationalInsights/workspaces/tables",
+              "location": "[parameters('workspace-location')]",
+              "kind": null,
+              "properties": {
+                "retentionInDays": 90,
+                "schema": {
+                  "name": "MuleSoftCloudhubLogs_CL",
+                  "description": "MuleSoft CloudHub application logs streamed in real-time via Log4j HTTP appender. Contains standard Log4j fields plus MuleSoft-specific context and flexible custom application data.",
+                  "columns": [
+                    {
+                      "name": "TimeGenerated",
+                      "type": "datetime",
+                      "isDefaultDisplay": true
+                    },
+                    {
+                      "name": "EventTime",
+                      "type": "datetime",
+                      "description": "Timestamp when the log was generated"
+                    },
+                    {
+                      "name": "Level",
+                      "type": "string",
+                      "description": "Log level (INFO, WARN, ERROR, DEBUG, FATAL)"
+                    },
+                    {
+                      "name": "Logger",
+                      "type": "string",
+                      "description": "Logger name (Java class or component)"
+                    },
+                    {
+                      "name": "Message",
+                      "type": "string",
+                      "description": "Log message content"
+                    },
+                    {
+                      "name": "Thread",
+                      "type": "string",
+                      "description": "Thread name that generated the log"
+                    },
+                    {
+                      "name": "Exception",
+                      "type": "string",
+                      "description": "Exception stack trace if present"
+                    },
+                    {
+                      "name": "ApplicationDomainName",
+                      "type": "string",
+                      "description": "MuleSoft CloudHub application domain name"
+                    },
+                    {
+                      "name": "InstanceId",
+                      "type": "string",
+                      "description": "CloudHub worker instance ID"
+                    },
+                    {
+                      "name": "WorkerId",
+                      "type": "string",
+                      "description": "Worker identifier (e.g., worker-0)"
+                    },
+                    {
+                      "name": "Environment",
+                      "type": "string",
+                      "description": "MuleSoft environment name"
+                    },
+                    {
+                      "name": "Region",
+                      "type": "string",
+                      "description": "CloudHub region"
+                    },
+                    {
+                      "name": "ApplicationData",
+                      "type": "dynamic",
+                      "description": "Customer-specific application data in JSON format"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "MulesoftCloudhubAlerts_CL",
+              "apiVersion": "2022-10-01",
+              "type": "Microsoft.OperationalInsights/workspaces/tables",
+              "location": "[parameters('workspace-location')]",
+              "kind": null,
+              "properties": {
+                "retentionInDays": 90,
+                "schema": {
+                  "name": "MulesoftCloudhubAlerts_CL",
+                  "description": "Mulesoft CloudHub 1.0 and 2.0 alert configuration snapshots",
+                  "columns": [
+                    {
+                      "name": "CloudHubVersion",
+                      "type": "string",
+                      "description": "CloudHub deployment platform: 1.0 or 2.0; empty for records ingested before consolidation"
+                    },
+                    {
+                      "name": "TimeGenerated",
+                      "type": "datetime",
+                      "isDefaultDisplay": true
+                    },
+                    {
+                      "name": "CreatedAt",
+                      "type": "datetime",
+                      "description": "Timestamp when the alert was created (Unix epoch milliseconds)"
+                    },
+                    {
+                      "name": "LastModified",
+                      "type": "datetime",
+                      "description": "Timestamp when the alert was last modified (Unix epoch milliseconds)"
+                    },
+                    {
+                      "name": "Id",
+                      "type": "string",
+                      "description": "Unique identifier for the alert"
+                    },
+                    {
+                      "name": "Name",
+                      "type": "string",
+                      "description": "Name of the alert"
+                    },
+                    {
+                      "name": "Severity",
+                      "type": "string",
+                      "description": "Alert severity level"
+                    },
+                    {
+                      "name": "OrganizationId",
+                      "type": "string",
+                      "description": "Mulesoft organization identifier"
+                    },
+                    {
+                      "name": "EnvironmentId",
+                      "type": "string",
+                      "description": "Mulesoft environment identifier"
+                    },
+                    {
+                      "name": "ProductName",
+                      "type": "string",
+                      "description": "Product name (e.g., cloudhub)"
+                    },
+                    {
+                      "name": "Enabled",
+                      "type": "boolean",
+                      "description": "Whether the alert is enabled"
+                    },
+                    {
+                      "name": "IsSystem",
+                      "type": "boolean",
+                      "description": "Whether this is a system-generated alert"
+                    },
+                    {
+                      "name": "Condition",
+                      "type": "dynamic",
+                      "description": "Alert condition configuration including type, resources, and resource type"
+                    },
+                    {
+                      "name": "Actions",
+                      "type": "dynamic",
+                      "description": "Alert actions configuration including notification settings"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "contentProductId": "[concat(take(variables('_solutionId'), 50),'-','dc','-', uniqueString(concat(variables('_solutionId'),'-','DataConnector','-',variables('_dataConnectorContentIdConnectorDefinition2'),'-', variables('dataConnectorCCPVersion'))))]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "version": "[variables('dataConnectorCCPVersion')]"
+      }
+    },
+    {
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',variables('_dataConnectorContentIdConnectorDefinition2'))]",
+      "apiVersion": "2022-09-01-preview",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectorDefinitions",
+      "location": "[parameters('workspace-location')]",
+      "kind": "Customizable",
+      "properties": {
+        "connectorUiConfig": {
+          "id": "MulesoftCloudhubPushConnector",
+          "title": "MuleSoft CloudHub Logs (Push Connector via Codeless Connector Framework)",
+          "publisher": "Microsoft",
+          "descriptionMarkdown": "Receive MuleSoft CloudHub application logs through the Azure Monitor Logs Ingestion API. Configure each application with a compatible custom asynchronous Log4j appender, or forward through an external collector that supports this API and the connector's schema. This connector deploys the receiving resources; it does not include a sender, discover applications, or call the CloudHub application/log APIs. Use the setup steps below to configure and validate your sender.",
+          "graphQueriesTableName": "MuleSoftCloudhubLogs_CL",
+          "graphQueries": [
+            {
+              "metricName": "Total logs received",
+              "legend": "MuleSoft CloudHub Logs",
+              "baseQuery": "{{graphQueriesTableName}}"
+            },
+            {
+              "metricName": "Error logs",
+              "legend": "Errors",
+              "baseQuery": "{{graphQueriesTableName}} | where Level == 'ERROR' or Level == 'FATAL'"
+            },
+            {
+              "metricName": "Warning logs",
+              "legend": "Warnings",
+              "baseQuery": "{{graphQueriesTableName}} | where Level == 'WARN' or Level == 'WARNING'"
+            },
+            {
+              "metricName": "Exception logs",
+              "legend": "Exceptions",
+              "baseQuery": "{{graphQueriesTableName}} | where isnotempty(Exception)"
+            }
+          ],
+          "sampleQueries": [
+            {
+              "description": "Summarize by log level",
+              "query": "{{graphQueriesTableName}}\n| summarize count() by Level"
+            },
+            {
+              "description": "Summarize by application",
+              "query": "{{graphQueriesTableName}}\n| summarize count() by ApplicationDomainName"
+            },
+            {
+              "description": "Summarize by logger",
+              "query": "{{graphQueriesTableName}}\n| summarize count() by Logger"
+            },
+            {
+              "description": "Summarize by worker",
+              "query": "{{graphQueriesTableName}}\n| summarize count() by WorkerId"
+            },
+            {
+              "description": "Get sample of 20 recent logs",
+              "query": "{{graphQueriesTableName}}\n| take 20"
+            }
+          ],
+          "dataTypes": [
+            {
+              "name": "MuleSoftCloudhubLogs_CL",
+              "lastDataReceivedQuery": "MuleSoftCloudhubLogs_CL\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+            }
+          ],
+          "connectivityCriteria": [
+            {
+              "type": "HasDataConnectors"
+            },
+            {
+              "type": "IsConnectedQuery",
+              "value": [
+                "MuleSoftCloudhubLogs_CL | where TimeGenerated > ago(1h) | take 1"
+              ]
+            }
+          ],
+          "availability": {
+            "isPreview": true,
+            "status": 1
+          },
+          "permissions": {
+            "resourceProvider": [
+              {
+                "provider": "Microsoft.OperationalInsights/workspaces",
+                "permissionsDisplayText": "Read and Write permissions are required.",
+                "providerDisplayName": "Workspace",
+                "scope": "Workspace",
+                "requiredPermissions": {
+                  "write": true,
+                  "read": true,
+                  "delete": false,
+                  "action": false
+                }
+              }
+            ],
+            "customs": [
+              {
+                "name": "Microsoft.Insights/dataCollectionEndpoints",
+                "description": "Data Collection Endpoint is required for the modern push connector to receive data from the external security system."
+              },
+              {
+                "name": "Microsoft.Insights/dataCollectionRules",
+                "description": "Data Collection Rule is required to define the schema and transformations for incoming data."
+              },
+              {
+                "name": "Microsoft.Authorization/roleAssignments",
+                "description": "Role assignment is required to grant the Entra application permissions to send data to the Data Collection Rule."
+              }
+            ]
+          },
+          "instructionSteps": [
+            {
+              "title": "1. Deploy the receiving resources",
+              "description": "Select Deploy to provision the receiving resources and obtain the configuration values below. Deployment does not configure MuleSoft applications or start forwarding logs. Your sender needs an Entra access token and Monitoring Metrics Publisher access on the DCR. See the [Logs Ingestion API overview](https://learn.microsoft.com/azure/azure-monitor/logs/logs-ingestion-api-overview).",
+              "instructions": [
+                {
+                  "type": "Markdown",
+                  "parameters": {
+                    "content": "Deploy the Log Analytics table, Data Collection Endpoint (DCE), Data Collection Rule (DCR), and Entra application with ingestion permissions."
+                  }
+                },
+                {
+                  "type": "DeployPushConnectorButton",
+                  "parameters": {
+                    "label": "Deploy MuleSoft CloudHub Logs receiving resources",
+                    "applicationDisplayName": "MuleSoft CloudHub Logs Push Connector"
+                  }
+                },
+                {
+                  "type": "Markdown",
+                  "parameters": {
+                    "content": "### Sender configuration\n\nCopy these values into your compatible appender or external collector. The DCR value below is its immutable ID, not its ARM resource ID. Use Entra application credentials, not MuleSoft Connected App credentials."
+                  }
+                },
+                {
+                  "type": "CopyableLabel",
+                  "parameters": {
+                    "fillWith": [
+                      "TenantId"
+                    ],
+                    "label": "Tenant ID (Directory ID)",
+                    "value": "{0}"
+                  }
+                },
+                {
+                  "type": "CopyableLabel",
+                  "parameters": {
+                    "fillWith": [
+                      "ApplicationId"
+                    ],
+                    "label": "Entra App Registration Application ID",
+                    "value": "{0}"
+                  }
+                },
+                {
+                  "type": "CopyableLabel",
+                  "parameters": {
+                    "fillWith": [
+                      "ApplicationSecret"
+                    ],
+                    "label": "Entra App Registration Secret",
+                    "value": "{0}"
+                  }
+                },
+                {
+                  "type": "CopyableLabel",
+                  "parameters": {
+                    "fillWith": [
+                      "DataCollectionEndpoint"
+                    ],
+                    "label": "Data Collection Endpoint Url",
+                    "value": "{0}"
+                  }
+                },
+                {
+                  "type": "CopyableLabel",
+                  "parameters": {
+                    "fillWith": [
+                      "DataCollectionRuleId"
+                    ],
+                    "label": "Data Collection Rule Immutable ID",
+                    "value": "{0}"
+                  }
+                },
+                {
+                  "type": "CopyableLabel",
+                  "parameters": {
+                    "fillWith": [],
+                    "label": "Stream Name",
+                    "value": "Custom-MuleSoftCloudhubLogs_CL"
+                  }
+                },
+                {
+                  "type": "InfoMessage",
+                  "parameters": {
+                    "text": "Store the client secret in protected application or collector configuration. Do not hardcode it in log4j2.xml or include it in logs.",
+                    "visible": true,
+                    "inline": true
+                  }
+                }
+              ]
+            },
+            {
+              "title": "2. Configure application log forwarding",
+              "description": "1. Choose a custom asynchronous Log4j appender that supports Azure Monitor Logs Ingestion, or send logs to an external collector that implements it. No ready-made sender is supplied with this connector; a generic HTTP appender alone does not implement Entra token refresh or schema mapping.\n2. Add the appender dependency to your Mule application's `pom.xml` and configure `src/main/resources/log4j2.xml` using that appender's instructions. Repeat for each application, or use your deployment automation. Follow the guide for your platform: [CloudHub 1.0](https://docs.mulesoft.com/cloudhub/custom-log-appender) or [CloudHub 2.0](https://docs.mulesoft.com/cloudhub-2/ch2-integrate-log-system). Do not use the 1.0 file/appender configuration unchanged on 2.0.\n3. Configure the sender with the tenant ID, client ID, protected client secret, DCE URL, DCR immutable ID and stream name from step 1. It must acquire and refresh an Entra token with scope `https://monitor.azure.com/.default`, then POST a JSON array to `{DCE}/dataCollectionRules/{DCR-immutable-ID}/streams/Custom-MuleSoftCloudhubLogs_CL?api-version=2023-01-01` with `Authorization: Bearer <token>` and `Content-Type: application/json`.\n4. Map records to the DCR fields: `EventTime` (UTC timestamp), `Level`, `Logger`, `Message`, `Thread`, `Exception`, `ApplicationDomainName`, `InstanceId`, `WorkerId`, `Environment`, `Region`, and `ApplicationData` (JSON object). Configure batching, retry/backoff and delivery monitoring in the sender. See [Logs Ingestion API examples](https://learn.microsoft.com/azure/azure-monitor/logs/tutorial-logs-ingestion-code).\n5. Deploy a test application and verify forwarding before rolling out to other applications or disabling existing logging."
+            },
+            {
+              "title": "3. Verify ingestion",
+              "description": "Generate a uniquely identifiable test log and confirm its message and application context in `MuleSoftCloudhubLogs_CL`:\n\n```kusto\nMuleSoftCloudhubLogs_CL\n| where TimeGenerated > ago(1h)\n| project TimeGenerated, ApplicationDomainName, Level, Message\n| take 10\n```\n\nIf the record is missing, inspect sender delivery errors: check the Entra token for 401, DCR permissions for 403, and the stream name and JSON field types for 400. Confirm connectivity to the DCE and token endpoint. Receiving-resource deployment alone does not confirm end-to-end ingestion."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', variables('_dataConnectorContentIdConnectorDefinition2')))]",
+      "apiVersion": "2022-01-01-preview",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+      "properties": {
+        "parentId": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectorDefinitions', variables('_dataConnectorContentIdConnectorDefinition2'))]",
+        "contentId": "[variables('_dataConnectorContentIdConnectorDefinition2')]",
+        "kind": "DataConnector",
+        "version": "[variables('dataConnectorCCPVersion')]",
+        "source": {
+          "sourceId": "[variables('_solutionId')]",
+          "name": "[variables('_solutionName')]",
+          "kind": "Solution"
+        },
+        "author": {
+          "name": "Microsoft",
+          "email": "[variables('_email')]"
+        },
+        "support": {
+          "name": "Microsoft Corporation",
+          "email": "support@microsoft.com",
+          "tier": "Microsoft",
+          "link": "https://support.microsoft.com"
+        },
+        "dependencies": {
+          "criteria": [
+            {
+              "version": "[variables('dataConnectorCCPVersion')]",
+              "contentId": "[variables('_dataConnectorContentIdConnections2')]",
+              "kind": "ResourcesDataConnector"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/', variables('dataConnectorTemplateNameConnections2'), variables('dataConnectorCCPVersion'))]",
+      "location": "[parameters('workspace-location')]",
+      "dependsOn": [
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
+      ],
+      "properties": {
+        "contentId": "[variables('_dataConnectorContentIdConnections2')]",
+        "displayName": "MuleSoft CloudHub Logs (Push Connector via Codeless Connector Framework)",
+        "contentKind": "ResourcesDataConnector",
+        "mainTemplate": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "[variables('dataConnectorCCPVersion')]",
+          "parameters": {
+            "guidValue": {
+              "defaultValue": "[[newGuid()]",
+              "type": "securestring"
+            },
+            "innerWorkspace": {
+              "defaultValue": "[parameters('workspace')]",
+              "type": "securestring"
+            },
+            "auth": {
+              "type": "object",
+              "defaultValue": {
+                "appId": "[[parameters('auth').appId]]",
+                "servicePrincipalId": "[[parameters('auth').servicePrincipalId]]"
+              }
+            },
+            "connectorDefinitionName": {
+              "defaultValue": "MuleSoft CloudHub Logs (Push Connector via Codeless Connector Framework)",
+              "type": "securestring",
+              "minLength": 1
+            },
+            "workspace": {
+              "defaultValue": "[parameters('workspace')]",
+              "type": "securestring"
+            },
+            "dcrConfig": {
+              "defaultValue": {
+                "dataCollectionEndpoint": "data collection Endpoint",
+                "dataCollectionRuleImmutableId": "data collection rule immutableId"
+              },
+              "type": "object"
+            }
+          },
+          "variables": {
+            "_dataConnectorContentIdConnections2": "[variables('_dataConnectorContentIdConnections2')]"
+          },
+          "resources": [
+            {
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', variables('_dataConnectorContentIdConnections2')))]",
+              "apiVersion": "2022-01-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+              "properties": {
+                "parentId": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectors', variables('_dataConnectorContentIdConnections2'))]",
+                "contentId": "[variables('_dataConnectorContentIdConnections2')]",
+                "kind": "ResourcesDataConnector",
+                "version": "[variables('dataConnectorCCPVersion')]",
+                "source": {
+                  "sourceId": "[variables('_solutionId')]",
+                  "name": "[variables('_solutionName')]",
+                  "kind": "Solution"
+                },
+                "author": {
+                  "name": "Microsoft",
+                  "email": "[variables('_email')]"
+                },
+                "support": {
+                  "name": "Microsoft Corporation",
+                  "email": "support@microsoft.com",
+                  "tier": "Microsoft",
+                  "link": "https://support.microsoft.com"
+                }
+              }
+            },
+            {
+              "name": "[[concat(parameters('innerWorkspace'),'/Microsoft.SecurityInsights/', 'MuleSoftLogsPushConnector', parameters('guidValue'))]",
+              "apiVersion": "2023-02-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectors",
+              "location": "[parameters('workspace-location')]",
+              "kind": "Push",
+              "properties": {
+                "auth": {
+                  "type": "Push",
+                  "AppId": "[[parameters('auth').appId]",
+                  "ServicePrincipalId": "[[parameters('auth').servicePrincipalId]"
+                },
+                "request": {
+                  "RetryCount": 1
+                },
+                "response": {
+                  "eventsJsonPaths": [
+                    "$"
+                  ]
+                },
+                "connectorDefinitionName": "MulesoftCloudhubPushConnector",
+                "dataType": "MuleSoftCloudhubLogs",
+                "dcrConfig": {
+                  "streamName": "Custom-MuleSoftCloudhubLogs_CL",
+                  "dataCollectionEndpoint": "[[parameters('dcrConfig').dataCollectionEndpoint]",
+                  "dataCollectionRuleImmutableId": "[[parameters('dcrConfig').dataCollectionRuleImmutableId]"
+                }
+              }
+            }
+          ]
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "contentProductId": "[concat(take(variables('_solutionId'), 50),'-','rdc','-', uniqueString(concat(variables('_solutionId'),'-','ResourcesDataConnector','-',variables('_dataConnectorContentIdConnections2'),'-', variables('dataConnectorCCPVersion'))))]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "version": "[variables('dataConnectorCCPVersion')]"
+      }
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/', variables('dataConnectorTemplateNameConnectorDefinition3'), variables('dataConnectorCCPVersion'))]",
+      "location": "[parameters('workspace-location')]",
+      "dependsOn": [
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
+      ],
+      "properties": {
+        "contentId": "[variables('_dataConnectorContentIdConnectorDefinition3')]",
+        "displayName": "Mulesoft CloudHub Alerts Connector (via Codeless Connector Framework)",
+        "contentKind": "DataConnector",
+        "mainTemplate": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "[variables('dataConnectorCCPVersion')]",
+          "parameters": {},
+          "variables": {},
+          "resources": [
+            {
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',variables('_dataConnectorContentIdConnectorDefinition3'))]",
+              "apiVersion": "2022-09-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectorDefinitions",
+              "location": "[parameters('workspace-location')]",
+              "kind": "Customizable",
+              "properties": {
+                "connectorUiConfig": {
+                  "id": "MulesoftCloudhubConnector",
+                  "title": "Mulesoft CloudHub Alerts Connector (via Codeless Connector Framework)",
+                  "publisher": "Microsoft",
+                  "descriptionMarkdown": "Collect MuleSoft CloudHub 1.0 or CloudHub 2.0 alert configuration snapshots into Microsoft Sentinel using Connected App OAuth2. Select the CloudHub deployment platform for each connection. CloudHub 1.0 uses the CloudHub API and requires CloudHub 1.0 entitlement; CloudHub 2.0 uses the organization/environment-scoped AMC Application Manager API. API version v2 does not identify the CloudHub deployment platform. Both platforms write to MulesoftCloudhubAlerts_CL, with CloudHubVersion set to 1.0 or 2.0. The connector polls every 24 hours and may collect unchanged configurations again; it does not collect fired-alert history, application logs or on-premises Runtime Manager alerts. The MuleSoftCloudhub parser also retains access to historical data in the former 2.0 table. See the [CloudHub API](https://docs.mulesoft.com/cloudhub/cloudhub-api), [AMC API](https://dev-portal.mulesoft.com/apis/amc-application-manager.html) and [Connected App setup](https://docs.mulesoft.com/access-management/creating-connected-apps-dev).",
+                  "graphQueriesTableName": "MulesoftCloudhubAlerts_CL",
+                  "graphQueries": [
+                    {
+                      "metricName": "Alert configurations received",
+                      "legend": "Mulesoft CloudHub Alerts",
+                      "baseQuery": "MulesoftCloudhubAlerts_CL"
+                    },
+                    {
+                      "metricName": "Critical alerts",
+                      "legend": "Critical Alerts",
+                      "baseQuery": "MulesoftCloudhubAlerts_CL | where Severity == 'CRITICAL'"
+                    },
+                    {
+                      "metricName": "Error alerts",
+                      "legend": "Error Alerts",
+                      "baseQuery": "MulesoftCloudhubAlerts_CL | where Severity == 'ERROR'"
+                    },
+                    {
+                      "metricName": "System alerts",
+                      "legend": "System Alerts",
+                      "baseQuery": "MulesoftCloudhubAlerts_CL | where IsSystem == true"
+                    }
+                  ],
+                  "sampleQueries": [
+                    {
+                      "description": "All Mulesoft CloudHub alerts",
+                      "query": "MuleSoftCloudhub\n| sort by TimeGenerated desc"
+                    },
+                    {
+                      "description": "Get sample of 20 alert records",
+                      "query": "MuleSoftCloudhub\n| take 20"
+                    },
+                    {
+                      "description": "Summary by alert severity level",
+                      "query": "MuleSoftCloudhub\n| summarize count() by EventSeverity"
+                    },
+                    {
+                      "description": "Summary by alert name",
+                      "query": "MuleSoftCloudhub\n| summarize count() by EventResult"
+                    },
+                    {
+                      "description": "Recently ingested CloudHub 2.0 alert configurations",
+                      "query": "MulesoftCloudhubAlerts_CL\n| where ingestion_time() > ago(2d)\n| where CloudHubVersion == '2.0'\n| project TimeGenerated, CloudHubVersion, OrganizationId, EnvironmentId, Id, Name, Severity, ProductName"
+                    },
+                    {
+                      "description": "Latest CloudHub 2.0 configuration per alert",
+                      "query": "MulesoftCloudhubAlerts_CL\n| where CloudHubVersion == '2.0'\n| summarize arg_max(ingestion_time(), *) by CloudHubVersion, OrganizationId, EnvironmentId, Id"
+                    },
+                    {
+                      "description": "Deduplicate repeated CloudHub alert revisions (last 24 hours)",
+                      "query": "let alerts = MulesoftCloudhubAlerts_CL | where ingestion_time() > ago(24h) | extend CloudHubVersion = coalesce(tostring(column_ifexists('CloudHubVersion', '')), '1.0');\nunion\n(alerts | where isnotempty(Id) and isnotnull(LastModified) | summarize arg_max(ingestion_time(), *) by CloudHubVersion, OrganizationId, EnvironmentId, Id, CreatedAt, LastModified, Name, Severity, ProductName, Enabled, IsSystem, _ConditionKey = tostring(Condition), _ActionsKey = tostring(Actions) | project-away _ConditionKey, _ActionsKey),\n(alerts | where isempty(Id) or isnull(LastModified))"
+                    }
+                  ],
+                  "dataTypes": [
+                    {
+                      "name": "MulesoftCloudhubAlerts_CL",
+                      "lastDataReceivedQuery": "MulesoftCloudhubAlerts_CL\n| summarize Time = max(ingestion_time())\n| where isnotempty(Time)"
+                    }
+                  ],
+                  "connectivityCriteria": [
+                    {
+                      "type": "HasDataConnectors"
+                    },
+                    {
+                      "type": "IsConnectedQuery",
+                      "value": [
+                        "MulesoftCloudhubAlerts_CL | where ingestion_time() > ago(2d) | take 1"
+                      ]
+                    }
+                  ],
+                  "availability": {
+                    "isPreview": false,
+                    "status": 1
+                  },
+                  "permissions": {
+                    "resourceProvider": [
+                      {
+                        "provider": "Microsoft.OperationalInsights/workspaces",
+                        "permissionsDisplayText": "Read and Write permissions are required.",
+                        "providerDisplayName": "Workspace",
+                        "scope": "Workspace",
+                        "requiredPermissions": {
+                          "write": true,
+                          "read": true,
+                          "delete": true,
+                          "action": false
+                        }
+                      }
+                    ],
+                    "customs": [
+                      {
+                        "name": "Mulesoft CloudHub API access",
+                        "description": "Access to the selected CloudHub deployment platform and Read Alerts permission for the target business group/environment are required. CloudHub 1.0 additionally requires CloudHub 1.0 entitlement. Both platforms use Connected App OAuth2 with an app that acts on its own behalf, not environment client credentials. CloudHub 2.0 also requires the organization/business group ID."
+                      }
+                    ]
+                  },
+                  "instructionSteps": [
+                    {
+                      "title": "Configuration",
+                      "description": "This connector supports MuleSoft CloudHub 1.0 and CloudHub 2.0.",
+                      "instructions": [
+                        {
+                          "type": "Markdown",
+                          "parameters": {
+                            "content": "## Prerequisites\r\n\r\n1. Choose the **CloudHub deployment platform** used by the environment, not the API version. Customers with both platforms can create separate connections for each.\r\n2. Both platforms use **Connected App OAuth2**. Create a Connected App under **Access Management > Connected Apps** with **App acts on its own behalf (client credentials)**. Grant **Runtime Manager > Read Alerts** for the target business group and environment. Use its client ID and secret, not an Anypoint username/password or the environment's client credentials.\r\n3. **CloudHub 1.0** requires CloudHub 1.0 entitlement.\r\n4. **CloudHub 2.0** also requires the ID of the organization/business group owning the environment. It uses the AMC API, not `/cloudhub/api/v2/alerts`.\r\n5. Find the environment ID under **Access Management > Business Groups > Environments**. The environment and business group must match the app's Read Alerts scope.\r\n\r\nSee [Connected App setup](https://docs.mulesoft.com/access-management/creating-connected-apps-dev)."
+                          }
+                        },
+                        {
+                          "type": "InfoMessage",
+                          "parameters": {
+                            "text": "Both platforms provide alert configuration snapshots, not fired-alert history. Select the platform that owns the environment. CloudHub 2.0-only access does not enable the CloudHub 1.0 API.",
+                            "visible": true,
+                            "inline": false
+                          }
+                        },
+                        {
+                          "type": "DataConnectorsGrid",
+                          "parameters": {
+                            "mapping": [
+                              {
+                                "columnName": "Connection Alias",
+                                "columnValue": "properties.addOnAttributes.connectionAlias"
+                              },
+                              {
+                                "columnName": "CloudHub Platform",
+                                "columnValue": "properties.addOnAttributes.cloudHubVersion"
+                              },
+                              {
+                                "columnName": "Environment ID",
+                                "columnValue": "properties.addOnAttributes.environmentId"
+                              },
+                              {
+                                "columnName": "Stream Type",
+                                "columnValue": "properties.addOnAttributes.streamType"
+                              },
+                              {
+                                "columnName": "Base URL",
+                                "columnValue": "properties.addOnAttributes.mulesoftBaseUrl"
+                              }
+                            ],
+                            "menuItems": [
+                              "DeleteConnector"
+                            ]
+                          }
+                        },
+                        {
+                          "type": "ContextPane",
+                          "parameters": {
+                            "label": "Add Connection",
+                            "title": "Add Mulesoft CloudHub Connection",
+                            "subtitle": "Configure a connection to a Mulesoft CloudHub environment",
+                            "contextPaneType": "DataConnectorsContextPane",
+                            "instructionSteps": [
+                              {
+                                "title": "Base Configuration",
+                                "description": "Configure your Mulesoft CloudHub API connection",
+                                "instructions": [
+                                  {
+                                    "type": "Markdown",
+                                    "parameters": {
+                                      "content": "### Connection Settings"
+                                    }
+                                  },
+                                  {
+                                    "type": "Textbox",
+                                    "parameters": {
+                                      "label": "Connection Alias",
+                                      "placeholder": "e.g., US-Production",
+                                      "type": "text",
+                                      "name": "connectionAlias",
+                                      "validations": {
+                                        "required": true
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "InfoMessage",
+                                    "parameters": {
+                                      "text": "Enter a unique alias to identify this connection. Use descriptive names like 'US-Production', 'EU-Staging', etc.",
+                                      "visible": true,
+                                      "inline": true
+                                    }
+                                  },
+                                  {
+                                    "type": "Textbox",
+                                    "parameters": {
+                                      "label": "Mulesoft API Base URL",
+                                      "placeholder": "https://anypoint.mulesoft.com",
+                                      "type": "url",
+                                      "name": "mulesoftBaseUrl",
+                                      "validations": {
+                                        "required": true
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "InfoMessage",
+                                    "parameters": {
+                                      "text": "Enter the regional Anypoint Platform HTTPS origin hosting your organization, such as https://anypoint.mulesoft.com or https://eu1.anypoint.mulesoft.com. The connector resolves the selected platform's API and OAuth token endpoint on this origin. An existing /cloudhub/api suffix also works. Do not enter an application URL or a custom proxy path. Other control planes require separate compatibility validation.",
+                                      "visible": true,
+                                      "inline": true
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "title": "CloudHub Platform",
+                                "description": "Select the platform to display its required connection fields",
+                                "instructions": [
+                                  {
+                                    "type": "Radio",
+                                    "parameters": {
+                                      "title": "CloudHub deployment platform",
+                                      "name": "cloudHubVersion",
+                                      "validations": {
+                                        "required": true
+                                      },
+                                      "options": [
+                                        {
+                                          "label": "CloudHub 1.0",
+                                          "value": "1.0",
+                                          "instructions": [
+                                            {
+                                              "type": "InfoMessage",
+                                              "parameters": {
+                                                "text": "Requires CloudHub 1.0 entitlement. Uses /cloudhub/api/v2/alerts and stores snapshots in MulesoftCloudhubAlerts_CL with CloudHubVersion = 1.0.",
+                                                "visible": true,
+                                                "inline": true
+                                              }
+                                            },
+                                            {
+                                              "type": "Textbox",
+                                              "parameters": {
+                                                "label": "Application Name Filter",
+                                                "placeholder": "Optional CloudHub 1.0 application filter",
+                                                "type": "text",
+                                                "name": "applicationName",
+                                                "validations": {
+                                                  "required": false
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "label": "CloudHub 2.0",
+                                          "value": "2.0",
+                                          "instructions": [
+                                            {
+                                              "type": "InfoMessage",
+                                              "parameters": {
+                                                "text": "Uses the AMC Application Manager API and stores snapshots in MulesoftCloudhubAlerts_CL with CloudHubVersion = 2.0. The CloudHub 1.0 application filter does not apply.",
+                                                "visible": true,
+                                                "inline": true
+                                              }
+                                            },
+                                            {
+                                              "type": "Textbox",
+                                              "parameters": {
+                                                "label": "Organization / Business Group ID",
+                                                "placeholder": "Business group UUID that owns the environment",
+                                                "type": "text",
+                                                "name": "organizationId",
+                                                "validations": {
+                                                  "required": true
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "title": "Connected App Authentication",
+                                "description": "Both CloudHub platforms use OAuth2 client credentials",
+                                "instructions": [
+                                  {
+                                    "type": "Textbox",
+                                    "parameters": {
+                                      "label": "Connected App Client ID",
+                                      "placeholder": "Client ID from Access Management > Connected Apps",
+                                      "type": "text",
+                                      "name": "clientId",
+                                      "validations": {
+                                        "required": true
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "Textbox",
+                                    "parameters": {
+                                      "label": "Connected App Client Secret",
+                                      "placeholder": "Connected App secret value",
+                                      "type": "password",
+                                      "name": "clientSecret",
+                                      "validations": {
+                                        "required": true
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "title": "Environment Configuration",
+                                "description": "Configure the CloudHub environment to monitor",
+                                "instructions": [
+                                  {
+                                    "type": "Markdown",
+                                    "parameters": {
+                                      "content": "### Environment Settings"
+                                    }
+                                  },
+                                  {
+                                    "type": "Textbox",
+                                    "parameters": {
+                                      "label": "Environment ID",
+                                      "placeholder": "CloudHub Environment ID (found in Anypoint Platform)",
+                                      "type": "text",
+                                      "name": "environmentId",
+                                      "validations": {
+                                        "required": true
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', variables('_dataConnectorContentIdConnectorDefinition3')))]",
+              "apiVersion": "2022-01-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+              "properties": {
+                "parentId": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectorDefinitions', variables('_dataConnectorContentIdConnectorDefinition3'))]",
+                "contentId": "[variables('_dataConnectorContentIdConnectorDefinition3')]",
+                "kind": "DataConnector",
+                "version": "[variables('dataConnectorCCPVersion')]",
+                "source": {
+                  "sourceId": "[variables('_solutionId')]",
+                  "name": "[variables('_solutionName')]",
+                  "kind": "Solution"
+                },
+                "author": {
+                  "name": "Microsoft",
+                  "email": "[variables('_email')]"
+                },
+                "support": {
+                  "name": "Microsoft Corporation",
+                  "email": "support@microsoft.com",
+                  "tier": "Microsoft",
+                  "link": "https://support.microsoft.com"
+                },
+                "dependencies": {
+                  "criteria": [
+                    {
+                      "version": "[variables('dataConnectorCCPVersion')]",
+                      "contentId": "[variables('_dataConnectorContentIdConnections3')]",
+                      "kind": "ResourcesDataConnector"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "MulesoftCloudhubDCR",
+              "apiVersion": "2022-06-01",
+              "type": "Microsoft.Insights/dataCollectionRules",
+              "location": "[parameters('workspace-location')]",
+              "kind": "[variables('blanks')]",
+              "properties": {
+                "dataCollectionEndpointId": "[variables('dataCollectionEndpointId3')]",
+                "streamDeclarations": {
+                  "Custom-MulesoftCloudhubAlerts_CL": {
+                    "columns": [
+                      {
+                        "name": "createdAt",
+                        "type": "long"
+                      },
+                      {
+                        "name": "lastModified",
+                        "type": "long"
+                      },
+                      {
+                        "name": "id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "name",
+                        "type": "string"
+                      },
+                      {
+                        "name": "severity",
+                        "type": "string"
+                      },
+                      {
+                        "name": "organizationId",
+                        "type": "string"
+                      },
+                      {
+                        "name": "environmentId",
+                        "type": "string"
+                      },
+                      {
+                        "name": "productName",
+                        "type": "string"
+                      },
+                      {
+                        "name": "enabled",
+                        "type": "boolean"
+                      },
+                      {
+                        "name": "isSystem",
+                        "type": "boolean"
+                      },
+                      {
+                        "name": "condition",
+                        "type": "dynamic"
+                      },
+                      {
+                        "name": "actions",
+                        "type": "dynamic"
+                      }
+                    ]
+                  },
+                  "Custom-MulesoftCloudhub2Alerts_CL": {
+                    "columns": [
+                      {
+                        "name": "createdAt",
+                        "type": "long"
+                      },
+                      {
+                        "name": "lastModified",
+                        "type": "long"
+                      },
+                      {
+                        "name": "id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "name",
+                        "type": "string"
+                      },
+                      {
+                        "name": "severity",
+                        "type": "string"
+                      },
+                      {
+                        "name": "organizationId",
+                        "type": "string"
+                      },
+                      {
+                        "name": "environmentId",
+                        "type": "string"
+                      },
+                      {
+                        "name": "productName",
+                        "type": "string"
+                      },
+                      {
+                        "name": "enabled",
+                        "type": "boolean"
+                      },
+                      {
+                        "name": "isSystem",
+                        "type": "boolean"
+                      },
+                      {
+                        "name": "condition",
+                        "type": "dynamic"
+                      },
+                      {
+                        "name": "actions",
+                        "type": "dynamic"
+                      }
+                    ]
+                  }
+                },
+                "destinations": {
+                  "logAnalytics": [
+                    {
+                      "workspaceResourceId": "[variables('workspaceResourceId')]",
+                      "name": "clv2ws1"
+                    }
+                  ]
+                },
+                "dataFlows": [
+                  {
+                    "streams": [
+                      "Custom-MulesoftCloudhubAlerts_CL"
+                    ],
+                    "destinations": [
+                      "clv2ws1"
+                    ],
+                    "outputStream": "Custom-MulesoftCloudhubAlerts_CL",
+                    "transformKql": "source | extend TimeGenerated = iff(isnull(['lastModified']), datetime(1970-01-01) + (['createdAt'] * 1ms), datetime(1970-01-01) + (['lastModified'] * 1ms)) , CreatedAt = datetime(1970-01-01) + (['createdAt'] * 1ms) , LastModified = datetime(1970-01-01) + (['lastModified'] * 1ms) , Id = ['id'] , Name = ['name'] , Severity = ['severity'] , OrganizationId = ['organizationId'] , EnvironmentId = ['environmentId'] , ProductName = ['productName'] , Enabled = ['enabled'] , IsSystem = ['isSystem'] , Condition = ['condition'] , Actions = ['actions'] , CloudHubVersion = '1.0' | project TimeGenerated , CreatedAt , LastModified , Id , Name , Severity , OrganizationId , EnvironmentId , ProductName , Enabled , IsSystem , Condition , Actions , CloudHubVersion"
+                  },
+                  {
+                    "streams": [
+                      "Custom-MulesoftCloudhub2Alerts_CL"
+                    ],
+                    "destinations": [
+                      "clv2ws1"
+                    ],
+                    "outputStream": "Custom-MulesoftCloudhubAlerts_CL",
+                    "transformKql": "source | extend TimeGenerated = iff(isnull(['lastModified']), datetime(1970-01-01) + (['createdAt'] * 1ms), datetime(1970-01-01) + (['lastModified'] * 1ms)) , CreatedAt = datetime(1970-01-01) + (['createdAt'] * 1ms) , LastModified = datetime(1970-01-01) + (['lastModified'] * 1ms) , Id = ['id'] , Name = ['name'] , Severity = ['severity'] , OrganizationId = ['organizationId'] , EnvironmentId = ['environmentId'] , ProductName = ['productName'] , Enabled = ['enabled'] , IsSystem = ['isSystem'] , Condition = ['condition'] , Actions = ['actions'] , CloudHubVersion = '2.0' | project TimeGenerated , CreatedAt , LastModified , Id , Name , Severity , OrganizationId , EnvironmentId , ProductName , Enabled , IsSystem , Condition , Actions , CloudHubVersion"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "MulesoftCloudhubAlerts_CL",
+              "apiVersion": "2022-10-01",
+              "type": "Microsoft.OperationalInsights/workspaces/tables",
+              "location": "[parameters('workspace-location')]",
+              "kind": null,
+              "properties": {
+                "retentionInDays": 90,
+                "schema": {
+                  "name": "MulesoftCloudhubAlerts_CL",
+                  "description": "Mulesoft CloudHub 1.0 and 2.0 alert configuration snapshots",
+                  "columns": [
+                    {
+                      "name": "CloudHubVersion",
+                      "type": "string",
+                      "description": "CloudHub deployment platform: 1.0 or 2.0; empty for records ingested before consolidation"
+                    },
+                    {
+                      "name": "TimeGenerated",
+                      "type": "datetime",
+                      "isDefaultDisplay": true
+                    },
+                    {
+                      "name": "CreatedAt",
+                      "type": "datetime",
+                      "description": "Timestamp when the alert was created (Unix epoch milliseconds)"
+                    },
+                    {
+                      "name": "LastModified",
+                      "type": "datetime",
+                      "description": "Timestamp when the alert was last modified (Unix epoch milliseconds)"
+                    },
+                    {
+                      "name": "Id",
+                      "type": "string",
+                      "description": "Unique identifier for the alert"
+                    },
+                    {
+                      "name": "Name",
+                      "type": "string",
+                      "description": "Name of the alert"
+                    },
+                    {
+                      "name": "Severity",
+                      "type": "string",
+                      "description": "Alert severity level"
+                    },
+                    {
+                      "name": "OrganizationId",
+                      "type": "string",
+                      "description": "Mulesoft organization identifier"
+                    },
+                    {
+                      "name": "EnvironmentId",
+                      "type": "string",
+                      "description": "Mulesoft environment identifier"
+                    },
+                    {
+                      "name": "ProductName",
+                      "type": "string",
+                      "description": "Product name (e.g., cloudhub)"
+                    },
+                    {
+                      "name": "Enabled",
+                      "type": "boolean",
+                      "description": "Whether the alert is enabled"
+                    },
+                    {
+                      "name": "IsSystem",
+                      "type": "boolean",
+                      "description": "Whether this is a system-generated alert"
+                    },
+                    {
+                      "name": "Condition",
+                      "type": "dynamic",
+                      "description": "Alert condition configuration including type, resources, and resource type"
+                    },
+                    {
+                      "name": "Actions",
+                      "type": "dynamic",
+                      "description": "Alert actions configuration including notification settings"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "contentProductId": "[concat(take(variables('_solutionId'), 50),'-','dc','-', uniqueString(concat(variables('_solutionId'),'-','DataConnector','-',variables('_dataConnectorContentIdConnectorDefinition3'),'-', variables('dataConnectorCCPVersion'))))]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "version": "[variables('dataConnectorCCPVersion')]"
+      }
+    },
+    {
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',variables('_dataConnectorContentIdConnectorDefinition3'))]",
+      "apiVersion": "2022-09-01-preview",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectorDefinitions",
+      "location": "[parameters('workspace-location')]",
+      "kind": "Customizable",
+      "properties": {
+        "connectorUiConfig": {
+          "id": "MulesoftCloudhubConnector",
+          "title": "Mulesoft CloudHub Alerts Connector (via Codeless Connector Framework)",
+          "publisher": "Microsoft",
+          "descriptionMarkdown": "Collect MuleSoft CloudHub 1.0 or CloudHub 2.0 alert configuration snapshots into Microsoft Sentinel using Connected App OAuth2. Select the CloudHub deployment platform for each connection. CloudHub 1.0 uses the CloudHub API and requires CloudHub 1.0 entitlement; CloudHub 2.0 uses the organization/environment-scoped AMC Application Manager API. API version v2 does not identify the CloudHub deployment platform. Both platforms write to MulesoftCloudhubAlerts_CL, with CloudHubVersion set to 1.0 or 2.0. The connector polls every 24 hours and may collect unchanged configurations again; it does not collect fired-alert history, application logs or on-premises Runtime Manager alerts. The MuleSoftCloudhub parser also retains access to historical data in the former 2.0 table. See the [CloudHub API](https://docs.mulesoft.com/cloudhub/cloudhub-api), [AMC API](https://dev-portal.mulesoft.com/apis/amc-application-manager.html) and [Connected App setup](https://docs.mulesoft.com/access-management/creating-connected-apps-dev).",
+          "graphQueriesTableName": "MulesoftCloudhubAlerts_CL",
+          "graphQueries": [
+            {
+              "metricName": "Alert configurations received",
+              "legend": "Mulesoft CloudHub Alerts",
+              "baseQuery": "MulesoftCloudhubAlerts_CL"
+            },
+            {
+              "metricName": "Critical alerts",
+              "legend": "Critical Alerts",
+              "baseQuery": "MulesoftCloudhubAlerts_CL | where Severity == 'CRITICAL'"
+            },
+            {
+              "metricName": "Error alerts",
+              "legend": "Error Alerts",
+              "baseQuery": "MulesoftCloudhubAlerts_CL | where Severity == 'ERROR'"
+            },
+            {
+              "metricName": "System alerts",
+              "legend": "System Alerts",
+              "baseQuery": "MulesoftCloudhubAlerts_CL | where IsSystem == true"
+            }
+          ],
+          "sampleQueries": [
+            {
+              "description": "All Mulesoft CloudHub alerts",
+              "query": "MuleSoftCloudhub\n| sort by TimeGenerated desc"
+            },
+            {
+              "description": "Get sample of 20 alert records",
+              "query": "MuleSoftCloudhub\n| take 20"
+            },
+            {
+              "description": "Summary by alert severity level",
+              "query": "MuleSoftCloudhub\n| summarize count() by EventSeverity"
+            },
+            {
+              "description": "Summary by alert name",
+              "query": "MuleSoftCloudhub\n| summarize count() by EventResult"
+            },
+            {
+              "description": "Recently ingested CloudHub 2.0 alert configurations",
+              "query": "MulesoftCloudhubAlerts_CL\n| where ingestion_time() > ago(2d)\n| where CloudHubVersion == '2.0'\n| project TimeGenerated, CloudHubVersion, OrganizationId, EnvironmentId, Id, Name, Severity, ProductName"
+            },
+            {
+              "description": "Latest CloudHub 2.0 configuration per alert",
+              "query": "MulesoftCloudhubAlerts_CL\n| where CloudHubVersion == '2.0'\n| summarize arg_max(ingestion_time(), *) by CloudHubVersion, OrganizationId, EnvironmentId, Id"
+            },
+            {
+              "description": "Deduplicate repeated CloudHub alert revisions (last 24 hours)",
+              "query": "let alerts = MulesoftCloudhubAlerts_CL | where ingestion_time() > ago(24h) | extend CloudHubVersion = coalesce(tostring(column_ifexists('CloudHubVersion', '')), '1.0');\nunion\n(alerts | where isnotempty(Id) and isnotnull(LastModified) | summarize arg_max(ingestion_time(), *) by CloudHubVersion, OrganizationId, EnvironmentId, Id, CreatedAt, LastModified, Name, Severity, ProductName, Enabled, IsSystem, _ConditionKey = tostring(Condition), _ActionsKey = tostring(Actions) | project-away _ConditionKey, _ActionsKey),\n(alerts | where isempty(Id) or isnull(LastModified))"
+            }
+          ],
+          "dataTypes": [
+            {
+              "name": "MulesoftCloudhubAlerts_CL",
+              "lastDataReceivedQuery": "MulesoftCloudhubAlerts_CL\n| summarize Time = max(ingestion_time())\n| where isnotempty(Time)"
+            }
+          ],
+          "connectivityCriteria": [
+            {
+              "type": "HasDataConnectors"
+            },
+            {
+              "type": "IsConnectedQuery",
+              "value": [
+                "MulesoftCloudhubAlerts_CL | where ingestion_time() > ago(2d) | take 1"
+              ]
+            }
+          ],
+          "availability": {
+            "isPreview": false,
+            "status": 1
+          },
+          "permissions": {
+            "resourceProvider": [
+              {
+                "provider": "Microsoft.OperationalInsights/workspaces",
+                "permissionsDisplayText": "Read and Write permissions are required.",
+                "providerDisplayName": "Workspace",
+                "scope": "Workspace",
+                "requiredPermissions": {
+                  "write": true,
+                  "read": true,
+                  "delete": true,
+                  "action": false
+                }
+              }
+            ],
+            "customs": [
+              {
+                "name": "Mulesoft CloudHub API access",
+                "description": "Access to the selected CloudHub deployment platform and Read Alerts permission for the target business group/environment are required. CloudHub 1.0 additionally requires CloudHub 1.0 entitlement. Both platforms use Connected App OAuth2 with an app that acts on its own behalf, not environment client credentials. CloudHub 2.0 also requires the organization/business group ID."
+              }
+            ]
+          },
+          "instructionSteps": [
+            {
+              "title": "Configuration",
+              "description": "This connector supports MuleSoft CloudHub 1.0 and CloudHub 2.0.",
+              "instructions": [
+                {
+                  "type": "Markdown",
+                  "parameters": {
+                    "content": "## Prerequisites\r\n\r\n1. Choose the **CloudHub deployment platform** used by the environment, not the API version. Customers with both platforms can create separate connections for each.\r\n2. Both platforms use **Connected App OAuth2**. Create a Connected App under **Access Management > Connected Apps** with **App acts on its own behalf (client credentials)**. Grant **Runtime Manager > Read Alerts** for the target business group and environment. Use its client ID and secret, not an Anypoint username/password or the environment's client credentials.\r\n3. **CloudHub 1.0** requires CloudHub 1.0 entitlement.\r\n4. **CloudHub 2.0** also requires the ID of the organization/business group owning the environment. It uses the AMC API, not `/cloudhub/api/v2/alerts`.\r\n5. Find the environment ID under **Access Management > Business Groups > Environments**. The environment and business group must match the app's Read Alerts scope.\r\n\r\nSee [Connected App setup](https://docs.mulesoft.com/access-management/creating-connected-apps-dev)."
+                  }
+                },
+                {
+                  "type": "InfoMessage",
+                  "parameters": {
+                    "text": "Both platforms provide alert configuration snapshots, not fired-alert history. Select the platform that owns the environment. CloudHub 2.0-only access does not enable the CloudHub 1.0 API.",
+                    "visible": true,
+                    "inline": false
+                  }
+                },
+                {
+                  "type": "DataConnectorsGrid",
+                  "parameters": {
+                    "mapping": [
+                      {
+                        "columnName": "Connection Alias",
+                        "columnValue": "properties.addOnAttributes.connectionAlias"
+                      },
+                      {
+                        "columnName": "CloudHub Platform",
+                        "columnValue": "properties.addOnAttributes.cloudHubVersion"
+                      },
+                      {
+                        "columnName": "Environment ID",
+                        "columnValue": "properties.addOnAttributes.environmentId"
+                      },
+                      {
+                        "columnName": "Stream Type",
+                        "columnValue": "properties.addOnAttributes.streamType"
+                      },
+                      {
+                        "columnName": "Base URL",
+                        "columnValue": "properties.addOnAttributes.mulesoftBaseUrl"
+                      }
+                    ],
+                    "menuItems": [
+                      "DeleteConnector"
+                    ]
+                  }
+                },
+                {
+                  "type": "ContextPane",
+                  "parameters": {
+                    "label": "Add Connection",
+                    "title": "Add Mulesoft CloudHub Connection",
+                    "subtitle": "Configure a connection to a Mulesoft CloudHub environment",
+                    "contextPaneType": "DataConnectorsContextPane",
+                    "instructionSteps": [
+                      {
+                        "title": "Base Configuration",
+                        "description": "Configure your Mulesoft CloudHub API connection",
+                        "instructions": [
+                          {
+                            "type": "Markdown",
+                            "parameters": {
+                              "content": "### Connection Settings"
+                            }
+                          },
+                          {
+                            "type": "Textbox",
+                            "parameters": {
+                              "label": "Connection Alias",
+                              "placeholder": "e.g., US-Production",
+                              "type": "text",
+                              "name": "connectionAlias",
+                              "validations": {
+                                "required": true
+                              }
+                            }
+                          },
+                          {
+                            "type": "InfoMessage",
+                            "parameters": {
+                              "text": "Enter a unique alias to identify this connection. Use descriptive names like 'US-Production', 'EU-Staging', etc.",
+                              "visible": true,
+                              "inline": true
+                            }
+                          },
+                          {
+                            "type": "Textbox",
+                            "parameters": {
+                              "label": "Mulesoft API Base URL",
+                              "placeholder": "https://anypoint.mulesoft.com",
+                              "type": "url",
+                              "name": "mulesoftBaseUrl",
+                              "validations": {
+                                "required": true
+                              }
+                            }
+                          },
+                          {
+                            "type": "InfoMessage",
+                            "parameters": {
+                              "text": "Enter the regional Anypoint Platform HTTPS origin hosting your organization, such as https://anypoint.mulesoft.com or https://eu1.anypoint.mulesoft.com. The connector resolves the selected platform's API and OAuth token endpoint on this origin. An existing /cloudhub/api suffix also works. Do not enter an application URL or a custom proxy path. Other control planes require separate compatibility validation.",
+                              "visible": true,
+                              "inline": true
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "title": "CloudHub Platform",
+                        "description": "Select the platform to display its required connection fields",
+                        "instructions": [
+                          {
+                            "type": "Radio",
+                            "parameters": {
+                              "title": "CloudHub deployment platform",
+                              "name": "cloudHubVersion",
+                              "validations": {
+                                "required": true
+                              },
+                              "options": [
+                                {
+                                  "label": "CloudHub 1.0",
+                                  "value": "1.0",
+                                  "instructions": [
+                                    {
+                                      "type": "InfoMessage",
+                                      "parameters": {
+                                        "text": "Requires CloudHub 1.0 entitlement. Uses /cloudhub/api/v2/alerts and stores snapshots in MulesoftCloudhubAlerts_CL with CloudHubVersion = 1.0.",
+                                        "visible": true,
+                                        "inline": true
+                                      }
+                                    },
+                                    {
+                                      "type": "Textbox",
+                                      "parameters": {
+                                        "label": "Application Name Filter",
+                                        "placeholder": "Optional CloudHub 1.0 application filter",
+                                        "type": "text",
+                                        "name": "applicationName",
+                                        "validations": {
+                                          "required": false
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "label": "CloudHub 2.0",
+                                  "value": "2.0",
+                                  "instructions": [
+                                    {
+                                      "type": "InfoMessage",
+                                      "parameters": {
+                                        "text": "Uses the AMC Application Manager API and stores snapshots in MulesoftCloudhubAlerts_CL with CloudHubVersion = 2.0. The CloudHub 1.0 application filter does not apply.",
+                                        "visible": true,
+                                        "inline": true
+                                      }
+                                    },
+                                    {
+                                      "type": "Textbox",
+                                      "parameters": {
+                                        "label": "Organization / Business Group ID",
+                                        "placeholder": "Business group UUID that owns the environment",
+                                        "type": "text",
+                                        "name": "organizationId",
+                                        "validations": {
+                                          "required": true
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "title": "Connected App Authentication",
+                        "description": "Both CloudHub platforms use OAuth2 client credentials",
+                        "instructions": [
+                          {
+                            "type": "Textbox",
+                            "parameters": {
+                              "label": "Connected App Client ID",
+                              "placeholder": "Client ID from Access Management > Connected Apps",
+                              "type": "text",
+                              "name": "clientId",
+                              "validations": {
+                                "required": true
+                              }
+                            }
+                          },
+                          {
+                            "type": "Textbox",
+                            "parameters": {
+                              "label": "Connected App Client Secret",
+                              "placeholder": "Connected App secret value",
+                              "type": "password",
+                              "name": "clientSecret",
+                              "validations": {
+                                "required": true
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "title": "Environment Configuration",
+                        "description": "Configure the CloudHub environment to monitor",
+                        "instructions": [
+                          {
+                            "type": "Markdown",
+                            "parameters": {
+                              "content": "### Environment Settings"
+                            }
+                          },
+                          {
+                            "type": "Textbox",
+                            "parameters": {
+                              "label": "Environment ID",
+                              "placeholder": "CloudHub Environment ID (found in Anypoint Platform)",
+                              "type": "text",
+                              "name": "environmentId",
+                              "validations": {
+                                "required": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', variables('_dataConnectorContentIdConnectorDefinition3')))]",
+      "apiVersion": "2022-01-01-preview",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+      "properties": {
+        "parentId": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectorDefinitions', variables('_dataConnectorContentIdConnectorDefinition3'))]",
+        "contentId": "[variables('_dataConnectorContentIdConnectorDefinition3')]",
+        "kind": "DataConnector",
+        "version": "[variables('dataConnectorCCPVersion')]",
+        "source": {
+          "sourceId": "[variables('_solutionId')]",
+          "name": "[variables('_solutionName')]",
+          "kind": "Solution"
+        },
+        "author": {
+          "name": "Microsoft",
+          "email": "[variables('_email')]"
+        },
+        "support": {
+          "name": "Microsoft Corporation",
+          "email": "support@microsoft.com",
+          "tier": "Microsoft",
+          "link": "https://support.microsoft.com"
+        },
+        "dependencies": {
+          "criteria": [
+            {
+              "version": "[variables('dataConnectorCCPVersion')]",
+              "contentId": "[variables('_dataConnectorContentIdConnections3')]",
+              "kind": "ResourcesDataConnector"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/', variables('dataConnectorTemplateNameConnections3'), variables('dataConnectorCCPVersion'))]",
+      "location": "[parameters('workspace-location')]",
+      "dependsOn": [
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
+      ],
+      "properties": {
+        "contentId": "[variables('_dataConnectorContentIdConnections3')]",
+        "displayName": "Mulesoft CloudHub Alerts Connector (via Codeless Connector Framework)",
+        "contentKind": "ResourcesDataConnector",
+        "mainTemplate": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "[variables('dataConnectorCCPVersion')]",
+          "parameters": {
+            "guidValue": {
+              "defaultValue": "[[newGuid()]",
+              "type": "securestring"
+            },
+            "innerWorkspace": {
+              "defaultValue": "[parameters('workspace')]",
+              "type": "securestring"
+            },
+            "connectorDefinitionName": {
+              "defaultValue": "Mulesoft CloudHub Alerts Connector (via Codeless Connector Framework)",
+              "type": "securestring",
+              "minLength": 1
+            },
+            "workspace": {
+              "defaultValue": "[parameters('workspace')]",
+              "type": "securestring"
+            },
+            "dcrConfig": {
+              "defaultValue": {
+                "dataCollectionEndpoint": "data collection Endpoint",
+                "dataCollectionRuleImmutableId": "data collection rule immutableId"
+              },
+              "type": "object"
+            },
+            "connectionAlias": {
+              "defaultValue": "connectionAlias",
+              "type": "securestring",
+              "minLength": 1
+            },
+            "mulesoftBaseUrl": {
+              "defaultValue": "mulesoftBaseUrl",
+              "type": "securestring",
+              "minLength": 1
+            },
+            "cloudHubVersion": {
+              "defaultValue": "1.0",
+              "type": "securestring",
+              "minLength": 1
+            },
+            "applicationName": {
+              "defaultValue": "",
+              "type": "securestring"
+            },
+            "organizationId": {
+              "defaultValue": "organizationId",
+              "type": "securestring",
+              "minLength": 1
+            },
+            "clientId": {
+              "defaultValue": "clientId",
+              "type": "securestring",
+              "minLength": 1
+            },
+            "clientSecret": {
+              "defaultValue": "clientSecret",
+              "type": "securestring",
+              "minLength": 1
+            },
+            "environmentId": {
+              "defaultValue": "environmentId",
+              "type": "securestring",
+              "minLength": 1
+            }
+          },
+          "variables": {
+            "_dataConnectorContentIdConnections3": "[variables('_dataConnectorContentIdConnections3')]"
+          },
+          "resources": [
+            {
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', variables('_dataConnectorContentIdConnections3')))]",
+              "apiVersion": "2022-01-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+              "properties": {
+                "parentId": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectors', variables('_dataConnectorContentIdConnections3'))]",
+                "contentId": "[variables('_dataConnectorContentIdConnections3')]",
+                "kind": "ResourcesDataConnector",
+                "version": "[variables('dataConnectorCCPVersion')]",
+                "source": {
+                  "sourceId": "[variables('_solutionId')]",
+                  "name": "[variables('_solutionName')]",
+                  "kind": "Solution"
+                },
+                "author": {
+                  "name": "Microsoft",
+                  "email": "[variables('_email')]"
+                },
+                "support": {
+                  "name": "Microsoft Corporation",
+                  "email": "support@microsoft.com",
+                  "tier": "Microsoft",
+                  "link": "https://support.microsoft.com"
+                }
+              }
+            },
+            {
+              "name": "[[concat(parameters('innerWorkspace'), '/Microsoft.SecurityInsights/', 'MulesoftCloudhubAlertsOAuth2_CL', uniqueString(parameters('connectionAlias')))]",
+              "apiVersion": "2023-02-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectors",
+              "location": "[parameters('workspace-location')]",
+              "kind": "RestApiPoller",
+              "properties": {
+                "auth": {
+                  "type": "OAuth2",
+                  "ClientId": "[[parameters('clientId')]",
+                  "ClientSecret": "[[parameters('clientSecret')]",
+                  "GrantType": "client_credentials",
+                  "TokenEndpoint": "[[uri(parameters('mulesoftBaseUrl'), '/accounts/api/v2/oauth2/token')]",
+                  "TokenEndpointHeaders": {
+                    "Accept": "application/json",
+                    "Content-Type": "application/x-www-form-urlencoded"
+                  }
+                },
+                "request": {
+                  "apiEndpoint": "[[uri(parameters('mulesoftBaseUrl'), '/cloudhub/api/v2/alerts')]",
+                  "httpMethod": "GET",
+                  "rateLimitQPS": 15,
+                  "queryWindowInMin": 1440,
+                  "retryCount": 3,
+                  "timeoutInSeconds": 30,
+                  "headers": {
+                    "Accept": "application/json",
+                    "User-Agent": "MS-Sentinel-CCP-Mulesoft",
+                    "X-ANYPNT-ENV-ID": "[[parameters('environmentId')]"
+                  },
+                  "queryParameters": {
+                    "offset": "0",
+                    "resource": "[[parameters('applicationName')]"
+                  }
+                },
+                "response": {
+                  "eventsJsonPaths": [
+                    "$[*]"
+                  ],
+                  "format": "json"
+                },
+                "paging": {
+                  "pagingType": "Offset",
+                  "offsetParaName": "offset",
+                  "pageSize": 1000,
+                  "pageSizeParameterName": "limit"
+                },
+                "connectorDefinitionName": "MulesoftCloudhubConnector",
+                "dataType": "MulesoftCloudhubAlerts_CL",
+                "dcrConfig": {
+                  "streamName": "Custom-MulesoftCloudhubAlerts_CL",
+                  "dataCollectionEndpoint": "[[parameters('dcrConfig').dataCollectionEndpoint]",
+                  "dataCollectionRuleImmutableId": "[[parameters('dcrConfig').dataCollectionRuleImmutableId]"
+                },
+                "addOnAttributes": {
+                  "connectionAlias": "[[parameters('connectionAlias')]",
+                  "streamType": "Alerts",
+                  "mulesoftBaseUrl": "[[parameters('mulesoftBaseUrl')]",
+                  "authenticationType": "OAuth2",
+                  "cloudHubVersion": "1.0",
+                  "environmentId": "[[parameters('environmentId')]"
+                }
+              },
+              "condition": "[[equals(parameters('cloudHubVersion'), '1.0')]"
+            },
+            {
+              "name": "[[concat(parameters('innerWorkspace'), '/Microsoft.SecurityInsights/', 'MulesoftCloudhub2Alerts-', uniqueString(parameters('connectionAlias'), parameters('mulesoftBaseUrl'), parameters('organizationId'), parameters('environmentId'), parameters('clientId')))]",
+              "apiVersion": "2023-02-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectors",
+              "location": "[parameters('workspace-location')]",
+              "kind": "RestApiPoller",
+              "properties": {
+                "auth": {
+                  "type": "OAuth2",
+                  "ClientId": "[[parameters('clientId')]",
+                  "ClientSecret": "[[parameters('clientSecret')]",
+                  "GrantType": "client_credentials",
+                  "TokenEndpoint": "[[uri(parameters('mulesoftBaseUrl'), '/accounts/api/v2/oauth2/token')]",
+                  "TokenEndpointHeaders": {
+                    "Accept": "application/json",
+                    "Content-Type": "application/x-www-form-urlencoded"
+                  },
+                  "TokenEndpointQueryParameters": {}
+                },
+                "request": {
+                  "apiEndpoint": "[[uri(parameters('mulesoftBaseUrl'), concat('/amc/application-manager/api/v2/organizations/', parameters('organizationId'), '/environments/', parameters('environmentId'), '/alerts'))]",
+                  "httpMethod": "GET",
+                  "rateLimitQPS": 1,
+                  "paginatedCallsPerSecond": 1,
+                  "queryWindowInMin": 1440,
+                  "retryCount": 3,
+                  "timeoutInSeconds": 30,
+                  "headers": {
+                    "Accept": "application/json",
+                    "User-Agent": "MS-Sentinel-CCP-Mulesoft",
+                    "X-ANYPNT-ORG-ID": "[[parameters('organizationId')]",
+                    "X-ANYPNT-ENV-ID": "[[parameters('environmentId')]"
+                  },
+                  "queryParameters": {
+                    "offset": "0"
+                  }
+                },
+                "response": {
+                  "eventsJsonPaths": [
+                    "$.data[*]"
+                  ],
+                  "format": "json"
+                },
+                "paging": {
+                  "pagingType": "Offset",
+                  "offsetParaName": "offset",
+                  "pageSize": 100,
+                  "pageSizeParameterName": "limit",
+                  "pagingInfoPlacement": "QueryString",
+                  "pagingQueryParamOnly": false
+                },
+                "connectorDefinitionName": "MulesoftCloudhubConnector",
+                "dataType": "MulesoftCloudhubAlerts_CL",
+                "dcrConfig": {
+                  "streamName": "Custom-MulesoftCloudhub2Alerts_CL",
+                  "dataCollectionEndpoint": "[[parameters('dcrConfig').dataCollectionEndpoint]",
+                  "dataCollectionRuleImmutableId": "[[parameters('dcrConfig').dataCollectionRuleImmutableId]"
+                },
+                "addOnAttributes": {
+                  "connectionAlias": "[[parameters('connectionAlias')]",
+                  "streamType": "CloudHub2Alerts",
+                  "mulesoftBaseUrl": "[[parameters('mulesoftBaseUrl')]",
+                  "authenticationType": "OAuth2",
+                  "cloudHubVersion": "2.0",
+                  "organizationId": "[[parameters('organizationId')]",
+                  "environmentId": "[[parameters('environmentId')]"
+                }
+              },
+              "condition": "[[equals(parameters('cloudHubVersion'), '2.0')]"
+            }
+          ]
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "contentProductId": "[concat(take(variables('_solutionId'), 50),'-','rdc','-', uniqueString(concat(variables('_solutionId'),'-','ResourcesDataConnector','-',variables('_dataConnectorContentIdConnections3'),'-', variables('dataConnectorCCPVersion'))))]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "version": "[variables('dataConnectorCCPVersion')]"
+      }
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
       "name": "[variables('parserObject1').parserTemplateSpecName1]",
       "location": "[parameters('workspace-location')]",
       "dependsOn": [
         "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
       ],
       "properties": {
-        "description": "MuleSoftCloudhub Data Parser with template version 3.0.1",
+        "description": "MuleSoftCloudhub Data Parser with template version 3.2.2",
         "mainTemplate": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
           "contentVersion": "[variables('parserObject1').parserVersion1]",
@@ -441,7 +2646,7 @@
           "resources": [
             {
               "name": "[variables('parserObject1')._parserName1]",
-              "apiVersion": "2022-10-01",
+              "apiVersion": "2025-07-01",
               "type": "Microsoft.OperationalInsights/workspaces/savedSearches",
               "location": "[parameters('workspace-location')]",
               "properties": {
@@ -449,7 +2654,7 @@
                 "displayName": "MuleSoftCloudhub",
                 "category": "Microsoft Sentinel Parser",
                 "functionAlias": "MuleSoftCloudhub",
-                "query": "MuleSoft_Cloudhub_CL\n| extend EventVendor = 'MuleSoft',\n         EventProduct = 'Cloudhub',\n         EventCount = 1,\n         LastModified = unixtime_milliseconds_todatetime(lastModified_d),\n         CreatedAt = unixtime_milliseconds_todatetime(createdAt_d),\n         EventEndTime = unixtime_milliseconds_todatetime(event_timestamp_d)\n| project-rename AdditionalData=actions_s,\n                 ConditionResourceType=condition_resourceType_s,\n                 ConditionResources=condition_resources_s,\n                 EventResultDetails=condition_type_s,\n                 DeploymentId=deploymentId_s,\n                 Enabled=enabled_b,\n                 EnvironmentId=environmentId_g,\n                 EventLoggerName=event_loggerName_s,\n                 EventMessage=event_message_s,\n                 EventPriority=event_priority_s,\n                 EventThreadName=event_threadName_s,\n                 EventType=event_type_s,\n                 EventOriginalUid=id_g,\n                 InstanceId=instanceId_s,\n                 IsSystem=isSystem_b,\n                 Line=line_d,\n                 EventResult=name_s,\n                 OrganizationId=organizationId_g,\n                 RecordId=recordId_s,\n                 EventSeverity=severity_s\n| project-away productName_s,\n               lastModified_d,\n               createdAt_d,\n               event_timestamp_d\n",
+                "query": "let oldTable_view = view() {\n    MuleSoft_Cloudhub_CL\n    | extend\n        CloudHubVersion = '1.0',\n        EventVendor = 'MuleSoft',\n        EventProduct = 'Cloudhub',\n        EventCount = 1,\n        EventOriginalUid = tostring(column_ifexists('id_g', '')),\n        EventResult = tostring(column_ifexists('name_s', '')),\n        EventSeverity = tostring(column_ifexists('severity_s', '')),\n        ProductName = tostring(column_ifexists('productName_s', '')),\n        AdditionalData = column_ifexists('actions_s', ''),\n        ConditionResourceType = tostring(column_ifexists('condition_resourceType_s', '')),\n        ConditionResources = tostring(column_ifexists('condition_resources_s', '')),\n        EventResultDetails = tostring(column_ifexists('condition_type_s', '')),\n        OrganizationId = tostring(column_ifexists('organizationId_g', '')),\n        EnvironmentId = tostring(column_ifexists('environmentId_g', '')),\n        Enabled = column_ifexists('enabled_b', bool(null)),\n        IsSystem = column_ifexists('isSystem_b', bool(null)),\n        LastModified = unixtime_milliseconds_todatetime(column_ifexists('lastModified_d', real(null))),\n        CreatedAt = unixtime_milliseconds_todatetime(column_ifexists('createdAt_d', real(null))),\n        EventEndTime = unixtime_milliseconds_todatetime(column_ifexists('event_timestamp_d', real(null))),\n        EventLoggerName = tostring(column_ifexists('event_loggerName_s', '')),\n        EventMessage = tostring(column_ifexists('event_message_s', '')),\n        EventPriority = tostring(column_ifexists('event_priority_s', '')),\n        EventThreadName = tostring(column_ifexists('event_threadName_s', '')),\n        InstanceId = tostring(column_ifexists('instanceId_s', '')),\n        DeploymentId = tostring(column_ifexists('deploymentId_s', '')),\n        RecordId = tostring(column_ifexists('recordId_s', '')),\n        EventType = tostring(column_ifexists('event_type_s', '')),\n        Line = column_ifexists('line_d', real(null))\n    | project\n        TimeGenerated, CloudHubVersion, EventVendor, EventProduct, EventCount,\n        EventOriginalUid, EventResult, EventSeverity, ProductName,\n        AdditionalData, ConditionResourceType, ConditionResources, EventResultDetails,\n        OrganizationId, EnvironmentId, Enabled, IsSystem,\n        LastModified, CreatedAt, EventEndTime,\n        EventLoggerName, EventMessage, EventPriority, EventThreadName,\n        InstanceId, DeploymentId, RecordId, EventType, Line\n};\nlet alertsTable_view = view() {\n    // Discover the optional historical table without an unresolved explicit table reference.\n    union isfuzzy=true withsource=AlertSourceTable MulesoftCloudhub*Alerts_CL\n    | where AlertSourceTable in ('MulesoftCloudhubAlerts_CL', 'MulesoftCloudhub2Alerts_CL')\n    | extend\n        CloudHubVersion = coalesce(tostring(column_ifexists('CloudHubVersion', '')), iff(AlertSourceTable endswith 'MulesoftCloudhub2Alerts_CL', '2.0', '1.0')),\n        EventVendor = 'MuleSoft',\n        EventProduct = 'Cloudhub',\n        EventCount = 1,\n        EventOriginalUid = tostring(column_ifexists('Id', '')),\n        EventResult = tostring(column_ifexists('Name', '')),\n        EventSeverity = tostring(column_ifexists('Severity', '')),\n        ProductName = tostring(column_ifexists('ProductName', '')),\n        AdditionalData = column_ifexists('Actions', dynamic(null)),\n        ConditionResourceType = tostring(column_ifexists('Condition', dynamic(null)).resourceType),\n        ConditionResources = tostring(column_ifexists('Condition', dynamic(null)).resources),\n        EventResultDetails = tostring(column_ifexists('Condition', dynamic(null)).type),\n        OrganizationId = tostring(column_ifexists('OrganizationId', '')),\n        EnvironmentId = tostring(column_ifexists('EnvironmentId', '')),\n        Enabled = column_ifexists('Enabled', bool(null)),\n        IsSystem = column_ifexists('IsSystem', bool(null)),\n        LastModified = column_ifexists('LastModified', datetime(null)),\n        CreatedAt = column_ifexists('CreatedAt', datetime(null)),\n        EventEndTime = datetime(null),\n        EventLoggerName = '',\n        EventMessage = '',\n        EventPriority = '',\n        EventThreadName = '',\n        InstanceId = '',\n        DeploymentId = '',\n        RecordId = '',\n        EventType = '',\n        Line = real(null)\n    | project\n        TimeGenerated, CloudHubVersion, EventVendor, EventProduct, EventCount,\n        EventOriginalUid, EventResult, EventSeverity, ProductName,\n        AdditionalData, ConditionResourceType, ConditionResources, EventResultDetails,\n        OrganizationId, EnvironmentId, Enabled, IsSystem,\n        LastModified, CreatedAt, EventEndTime,\n        EventLoggerName, EventMessage, EventPriority, EventThreadName,\n        InstanceId, DeploymentId, RecordId, EventType, Line\n};\nlet logsTable_view = view() {\n    MuleSoftCloudhubLogs_CL\n    | extend\n        CloudHubVersion = '',\n        EventVendor = 'MuleSoft',\n        EventProduct = 'Cloudhub',\n        EventCount = 1,\n        EventOriginalUid = '',\n        EventResult = '',\n        EventSeverity = '',\n        ProductName = '',\n        AdditionalData = dynamic(null),\n        ConditionResourceType = '',\n        ConditionResources = '',\n        EventResultDetails = '',\n        OrganizationId = '',\n        EnvironmentId = '',\n        Enabled = bool(null),\n        IsSystem = bool(null),\n        LastModified = datetime(null),\n        CreatedAt = datetime(null),\n        EventEndTime = column_ifexists('EventTime', datetime(null)),\n        EventLoggerName = tostring(column_ifexists('Logger', '')),\n        EventMessage = tostring(column_ifexists('Message', '')),\n        EventPriority = tostring(column_ifexists('Level', '')),\n        EventThreadName = tostring(column_ifexists('Thread', '')),\n        InstanceId = tostring(column_ifexists('InstanceId', '')),\n        DeploymentId = '',\n        RecordId = '',\n        EventType = '',\n        Line = real(null)\n    | project\n        TimeGenerated, CloudHubVersion, EventVendor, EventProduct, EventCount,\n        EventOriginalUid, EventResult, EventSeverity, ProductName,\n        AdditionalData, ConditionResourceType, ConditionResources, EventResultDetails,\n        OrganizationId, EnvironmentId, Enabled, IsSystem,\n        LastModified, CreatedAt, EventEndTime,\n        EventLoggerName, EventMessage, EventPriority, EventThreadName,\n        InstanceId, DeploymentId, RecordId, EventType, Line\n};\nunion isfuzzy=true (oldTable_view), (alertsTable_view), (logsTable_view)\n",
                 "functionParameters": "",
                 "version": 2,
                 "tags": [
@@ -499,14 +2704,14 @@
         "contentId": "[variables('parserObject1').parserContentId1]",
         "contentKind": "Parser",
         "displayName": "MuleSoftCloudhub",
-        "contentProductId": "[concat(take(variables('_solutionId'),50),'-','pr','-', uniqueString(concat(variables('_solutionId'),'-','Parser','-',variables('parserObject1').parserContentId1,'-', '1.0.0')))]",
-        "id": "[concat(take(variables('_solutionId'),50),'-','pr','-', uniqueString(concat(variables('_solutionId'),'-','Parser','-',variables('parserObject1').parserContentId1,'-', '1.0.0')))]",
+        "contentProductId": "[concat(take(variables('_solutionId'),50),'-','pr','-', uniqueString(concat(variables('_solutionId'),'-','Parser','-',variables('parserObject1').parserContentId1,'-', '1.2.0')))]",
+        "id": "[concat(take(variables('_solutionId'),50),'-','pr','-', uniqueString(concat(variables('_solutionId'),'-','Parser','-',variables('parserObject1').parserContentId1,'-', '1.2.0')))]",
         "version": "[variables('parserObject1').parserVersion1]"
       }
     },
     {
       "type": "Microsoft.OperationalInsights/workspaces/savedSearches",
-      "apiVersion": "2022-10-01",
+      "apiVersion": "2025-07-01",
       "name": "[variables('parserObject1')._parserName1]",
       "location": "[parameters('workspace-location')]",
       "properties": {
@@ -514,7 +2719,7 @@
         "displayName": "MuleSoftCloudhub",
         "category": "Microsoft Sentinel Parser",
         "functionAlias": "MuleSoftCloudhub",
-        "query": "MuleSoft_Cloudhub_CL\n| extend EventVendor = 'MuleSoft',\n         EventProduct = 'Cloudhub',\n         EventCount = 1,\n         LastModified = unixtime_milliseconds_todatetime(lastModified_d),\n         CreatedAt = unixtime_milliseconds_todatetime(createdAt_d),\n         EventEndTime = unixtime_milliseconds_todatetime(event_timestamp_d)\n| project-rename AdditionalData=actions_s,\n                 ConditionResourceType=condition_resourceType_s,\n                 ConditionResources=condition_resources_s,\n                 EventResultDetails=condition_type_s,\n                 DeploymentId=deploymentId_s,\n                 Enabled=enabled_b,\n                 EnvironmentId=environmentId_g,\n                 EventLoggerName=event_loggerName_s,\n                 EventMessage=event_message_s,\n                 EventPriority=event_priority_s,\n                 EventThreadName=event_threadName_s,\n                 EventType=event_type_s,\n                 EventOriginalUid=id_g,\n                 InstanceId=instanceId_s,\n                 IsSystem=isSystem_b,\n                 Line=line_d,\n                 EventResult=name_s,\n                 OrganizationId=organizationId_g,\n                 RecordId=recordId_s,\n                 EventSeverity=severity_s\n| project-away productName_s,\n               lastModified_d,\n               createdAt_d,\n               event_timestamp_d\n",
+        "query": "let oldTable_view = view() {\n    MuleSoft_Cloudhub_CL\n    | extend\n        CloudHubVersion = '1.0',\n        EventVendor = 'MuleSoft',\n        EventProduct = 'Cloudhub',\n        EventCount = 1,\n        EventOriginalUid = tostring(column_ifexists('id_g', '')),\n        EventResult = tostring(column_ifexists('name_s', '')),\n        EventSeverity = tostring(column_ifexists('severity_s', '')),\n        ProductName = tostring(column_ifexists('productName_s', '')),\n        AdditionalData = column_ifexists('actions_s', ''),\n        ConditionResourceType = tostring(column_ifexists('condition_resourceType_s', '')),\n        ConditionResources = tostring(column_ifexists('condition_resources_s', '')),\n        EventResultDetails = tostring(column_ifexists('condition_type_s', '')),\n        OrganizationId = tostring(column_ifexists('organizationId_g', '')),\n        EnvironmentId = tostring(column_ifexists('environmentId_g', '')),\n        Enabled = column_ifexists('enabled_b', bool(null)),\n        IsSystem = column_ifexists('isSystem_b', bool(null)),\n        LastModified = unixtime_milliseconds_todatetime(column_ifexists('lastModified_d', real(null))),\n        CreatedAt = unixtime_milliseconds_todatetime(column_ifexists('createdAt_d', real(null))),\n        EventEndTime = unixtime_milliseconds_todatetime(column_ifexists('event_timestamp_d', real(null))),\n        EventLoggerName = tostring(column_ifexists('event_loggerName_s', '')),\n        EventMessage = tostring(column_ifexists('event_message_s', '')),\n        EventPriority = tostring(column_ifexists('event_priority_s', '')),\n        EventThreadName = tostring(column_ifexists('event_threadName_s', '')),\n        InstanceId = tostring(column_ifexists('instanceId_s', '')),\n        DeploymentId = tostring(column_ifexists('deploymentId_s', '')),\n        RecordId = tostring(column_ifexists('recordId_s', '')),\n        EventType = tostring(column_ifexists('event_type_s', '')),\n        Line = column_ifexists('line_d', real(null))\n    | project\n        TimeGenerated, CloudHubVersion, EventVendor, EventProduct, EventCount,\n        EventOriginalUid, EventResult, EventSeverity, ProductName,\n        AdditionalData, ConditionResourceType, ConditionResources, EventResultDetails,\n        OrganizationId, EnvironmentId, Enabled, IsSystem,\n        LastModified, CreatedAt, EventEndTime,\n        EventLoggerName, EventMessage, EventPriority, EventThreadName,\n        InstanceId, DeploymentId, RecordId, EventType, Line\n};\nlet alertsTable_view = view() {\n    // Discover the optional historical table without an unresolved explicit table reference.\n    union isfuzzy=true withsource=AlertSourceTable MulesoftCloudhub*Alerts_CL\n    | where AlertSourceTable in ('MulesoftCloudhubAlerts_CL', 'MulesoftCloudhub2Alerts_CL')\n    | extend\n        CloudHubVersion = coalesce(tostring(column_ifexists('CloudHubVersion', '')), iff(AlertSourceTable endswith 'MulesoftCloudhub2Alerts_CL', '2.0', '1.0')),\n        EventVendor = 'MuleSoft',\n        EventProduct = 'Cloudhub',\n        EventCount = 1,\n        EventOriginalUid = tostring(column_ifexists('Id', '')),\n        EventResult = tostring(column_ifexists('Name', '')),\n        EventSeverity = tostring(column_ifexists('Severity', '')),\n        ProductName = tostring(column_ifexists('ProductName', '')),\n        AdditionalData = column_ifexists('Actions', dynamic(null)),\n        ConditionResourceType = tostring(column_ifexists('Condition', dynamic(null)).resourceType),\n        ConditionResources = tostring(column_ifexists('Condition', dynamic(null)).resources),\n        EventResultDetails = tostring(column_ifexists('Condition', dynamic(null)).type),\n        OrganizationId = tostring(column_ifexists('OrganizationId', '')),\n        EnvironmentId = tostring(column_ifexists('EnvironmentId', '')),\n        Enabled = column_ifexists('Enabled', bool(null)),\n        IsSystem = column_ifexists('IsSystem', bool(null)),\n        LastModified = column_ifexists('LastModified', datetime(null)),\n        CreatedAt = column_ifexists('CreatedAt', datetime(null)),\n        EventEndTime = datetime(null),\n        EventLoggerName = '',\n        EventMessage = '',\n        EventPriority = '',\n        EventThreadName = '',\n        InstanceId = '',\n        DeploymentId = '',\n        RecordId = '',\n        EventType = '',\n        Line = real(null)\n    | project\n        TimeGenerated, CloudHubVersion, EventVendor, EventProduct, EventCount,\n        EventOriginalUid, EventResult, EventSeverity, ProductName,\n        AdditionalData, ConditionResourceType, ConditionResources, EventResultDetails,\n        OrganizationId, EnvironmentId, Enabled, IsSystem,\n        LastModified, CreatedAt, EventEndTime,\n        EventLoggerName, EventMessage, EventPriority, EventThreadName,\n        InstanceId, DeploymentId, RecordId, EventType, Line\n};\nlet logsTable_view = view() {\n    MuleSoftCloudhubLogs_CL\n    | extend\n        CloudHubVersion = '',\n        EventVendor = 'MuleSoft',\n        EventProduct = 'Cloudhub',\n        EventCount = 1,\n        EventOriginalUid = '',\n        EventResult = '',\n        EventSeverity = '',\n        ProductName = '',\n        AdditionalData = dynamic(null),\n        ConditionResourceType = '',\n        ConditionResources = '',\n        EventResultDetails = '',\n        OrganizationId = '',\n        EnvironmentId = '',\n        Enabled = bool(null),\n        IsSystem = bool(null),\n        LastModified = datetime(null),\n        CreatedAt = datetime(null),\n        EventEndTime = column_ifexists('EventTime', datetime(null)),\n        EventLoggerName = tostring(column_ifexists('Logger', '')),\n        EventMessage = tostring(column_ifexists('Message', '')),\n        EventPriority = tostring(column_ifexists('Level', '')),\n        EventThreadName = tostring(column_ifexists('Thread', '')),\n        InstanceId = tostring(column_ifexists('InstanceId', '')),\n        DeploymentId = '',\n        RecordId = '',\n        EventType = '',\n        Line = real(null)\n    | project\n        TimeGenerated, CloudHubVersion, EventVendor, EventProduct, EventCount,\n        EventOriginalUid, EventResult, EventSeverity, ProductName,\n        AdditionalData, ConditionResourceType, ConditionResources, EventResultDetails,\n        OrganizationId, EnvironmentId, Enabled, IsSystem,\n        LastModified, CreatedAt, EventEndTime,\n        EventLoggerName, EventMessage, EventPriority, EventThreadName,\n        InstanceId, DeploymentId, RecordId, EventType, Line\n};\nunion isfuzzy=true (oldTable_view), (alertsTable_view), (logsTable_view)\n",
         "functionParameters": "",
         "version": 2,
         "tags": [
@@ -560,12 +2765,12 @@
       "apiVersion": "2023-04-01-preview",
       "location": "[parameters('workspace-location')]",
       "properties": {
-        "version": "3.0.1",
+        "version": "3.2.2",
         "kind": "Solution",
         "contentSchemaVersion": "3.0.0",
         "displayName": "Mulesoft",
         "publisherDisplayName": "Microsoft Sentinel, Microsoft Corporation",
-        "descriptionHtml": "<p><strong>Note:</strong> Please refer to the following before installing the solution:</p>\n<p>• Review the solution <a href=\"https://github.com/Azure/Azure-Sentinel/tree/master/Solutions/Mulesoft/ReleaseNotes.md\">Release Notes</a></p>\n<p>• There may be <a href=\"https://aka.ms/sentinelsolutionsknownissues\">known issues</a> pertaining to this Solution, please refer to them before installing.</p>\n<p>The <a href=\"https://www.mulesoft.com/platform/saas/cloudhub-ipaas-cloud-based-integration\">MuleSoft Cloudhub</a> solution provides the capability to retrieve logs from Cloudhub applications using the Cloudhub API and more events into Microsoft Sentinel through the REST API.</p>\n<p><strong>Underlying Microsoft Technologies used:</strong></p>\n<p>This solution takes a dependency on the following technologies, and some of these dependencies either may be in <a href=\"https://azure.microsoft.com/support/legal/preview-supplemental-terms/\">Preview</a> state or might result in additional ingestion or operational costs:</p>\n<ol type=\"a\">\n<li><p><a href=\"https://docs.microsoft.com/azure/azure-monitor/logs/data-collector-api\">Azure Monitor HTTP Data Collector API</a></p>\n</li>\n<li><p><a href=\"https://azure.microsoft.com/services/functions/#overview\">Azure Functions</a></p>\n</li>\n</ol>\n<p><strong>Data Connectors:</strong> 1, <strong>Parsers:</strong> 1</p>\n<p><a href=\"https://aka.ms/azuresentinel\">Learn more about Microsoft Sentinel</a> | <a href=\"https://aka.ms/azuresentinelsolutionsdoc\">Learn more about Solutions</a></p>\n<p><strong>Data Connectors:</strong> 1, <strong>Parsers:</strong> 1</p>\n<p><a href=\"https://aka.ms/azuresentinel\">Learn more about Microsoft Sentinel</a> | <a href=\"https://aka.ms/azuresentinelsolutionsdoc\">Learn more about Solutions</a></p>\n",
+        "descriptionHtml": "<p><strong>Note:</strong> Please refer to the following before installing the solution:</p>\n<p>• Review the solution <a href=\"https://github.com/Azure/Azure-Sentinel/tree/master/Solutions/Mulesoft/ReleaseNotes.md\">Release Notes</a></p>\n<p>• There may be <a href=\"https://aka.ms/sentinelsolutionsknownissues\">known issues</a> pertaining to this Solution, please refer to them before installing.</p>\n<p>The <a href=\"https://www.mulesoft.com/platform/saas/cloudhub-ipaas-cloud-based-integration\">MuleSoft Cloudhub</a> solution ingests CloudHub data into Microsoft Sentinel. Its Alerts CCF connector uses Connected App OAuth2 for CloudHub 1.0 or 2.0 to collect alert configuration snapshots using the corresponding API. The separate Logs CCF connector receives application logs from a customer-configured, Azure Monitor-compatible sender. A legacy Azure Function connector is also included.</p>\n<p><strong>Underlying Microsoft Technologies used:</strong></p>\n<p>Dependencies can be in <a href=\"https://azure.microsoft.com/support/legal/preview-supplemental-terms/\">Preview</a> or incur additional costs:</p>\n<ol type=\"a\">\n<li><p><a href=\"https://learn.microsoft.com/azure/sentinel/create-codeless-connector\">Codeless Connector Framework</a></p>\n</li>\n<li><p><a href=\"https://learn.microsoft.com/azure/azure-monitor/logs/logs-ingestion-api-overview\">Logs Ingestion API</a></p>\n</li>\n<li><p><a href=\"https://learn.microsoft.com/azure/azure-monitor/essentials/data-collection-rule-overview\">Data Collection Rules</a></p>\n</li>\n<li><p><a href=\"https://azure.microsoft.com/services/functions/\">Azure Functions</a></p>\n</li>\n</ol>\n<p><strong>Data Connectors:</strong> 3, <strong>Parsers:</strong> 1</p>\n<p><a href=\"https://aka.ms/azuresentinel\">Learn more about Microsoft Sentinel</a> | <a href=\"https://aka.ms/azuresentinelsolutionsdoc\">Learn more about Solutions</a></p>\n",
         "contentKind": "Solution",
         "contentProductId": "[variables('_solutioncontentProductId')]",
         "id": "[variables('_solutioncontentProductId')]",
@@ -594,6 +2799,16 @@
               "kind": "DataConnector",
               "contentId": "[variables('_dataConnectorContentId1')]",
               "version": "[variables('dataConnectorVersion1')]"
+            },
+            {
+              "kind": "DataConnector",
+              "contentId": "[variables('_dataConnectorContentIdConnections2')]",
+              "version": "[variables('dataConnectorCCPVersion')]"
+            },
+            {
+              "kind": "DataConnector",
+              "contentId": "[variables('_dataConnectorContentIdConnections3')]",
+              "version": "[variables('dataConnectorCCPVersion')]"
             },
             {
               "kind": "Parser",

@@ -8,18 +8,6 @@
     "Category": "Security"
   },
   "properties": {
-    "retentionInDays": 180,
-    "categories": [
-      "security"
-    ],
-    "artifactVersion": 1,
-    "intelligencePacks": [
-      "SecurityInsights"
-    ],
-    "isResourceCentric": false,
-    "tableState": "Validation",
-    "isTroubleshootingAllowed": true,
-    "isLakeAllowed": true,
     "schema": {
       "name": "TrellixEvents_CL",
       "description": "Trellix Endpoint Security events data collected from the Trellix ePO events API.",
@@ -29,6 +17,11 @@
           "type": "datetime",
           "description": "The timestamp (in UTC) when the event was generated.",
           "isDefaultDisplay": true
+        },
+        {
+          "name": "TrellixApiBaseUrl",
+          "type": "string",
+          "description": "Base URL of the Trellix instance that produced the event."
         },
         {
           "name": "Id",

@@ -21,6 +21,11 @@ namespace Kqlvalidations.Tests.FunctionSchemasLoaders
                 },
                 new ParserConfiguration()
                 {
+                    Schema= "ASimAgentEvent",
+                    SampleFunctionName= "_Im_AgentEvent",
+                },
+                new ParserConfiguration()
+                {
                     Schema= "ASimAssetEntity",
                     SampleFunctionName= "_Im_AssetEntity",
                 },
@@ -43,6 +48,11 @@ namespace Kqlvalidations.Tests.FunctionSchemasLoaders
                 {
                     Schema= "ASimDns",
                     SampleFunctionName= "_Im_Dns",
+                },
+                new ParserConfiguration()
+                {
+                    Schema= "ASimEmailEvent",
+                    SampleFunctionName= "_Im_EmailEvent",
                 },
                 new ParserConfiguration()
                 {

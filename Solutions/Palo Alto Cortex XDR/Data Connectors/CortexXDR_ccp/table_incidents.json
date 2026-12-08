@@ -1,0 +1,206 @@
+{
+    "name": "PaloAltoCortexXDR_Incidents_CL",
+    "type": "Microsoft.OperationalInsights/workspaces/tables",
+    "apiVersion": "2022-10-01",
+    "tags": {
+        "StreamName": "Custom-CortexXdrStreamIncidents"
+    },
+    "properties": {
+        "schema": {
+            "name": "PaloAltoCortexXDR_Incidents_CL",
+            "description": "Palo Alto Cortex XDR logs",
+            "columns": [
+                {
+                    "name": "TimeGenerated",
+                    "type": "datetime",
+                    "isDefaultDisplay": true
+                },
+                {
+                    "name": "ConnectorName",
+                    "type": "string",
+                    "description": "Connector name"
+                },
+                {
+                    "name": "IncidentId",
+                    "type": "string",
+                    "description": "Incident id"
+                },
+                {
+                    "name": "IncidentName",
+                    "type": "string",
+                    "description": "Incident name"
+                },
+                {
+                    "name": "CreationTime",
+                    "type": "datetime",
+                    "description": "Creation time"
+                },
+                {
+                    "name": "ModificationTime",
+                    "type": "datetime",
+                    "description": "Modification time"
+                },
+                {
+                    "name": "DetectionTime",
+                    "type": "datetime",
+                    "description": "Detection time"
+                },
+                {
+                    "name": "Status",
+                    "type": "string",
+                    "description": "Status"
+                },
+                {
+                    "name": "Severity",
+                    "type": "string",
+                    "description": "Severity"
+                },
+                {
+                    "name": "Description",
+                    "type": "string",
+                    "description": "Description"
+                },
+                {
+                    "name": "AssignedUserMail",
+                    "type": "string",
+                    "description": "Assigned user mail"
+                },
+                {
+                    "name": "assignedUserPrettyName",
+                    "type": "string",
+                    "description": "Assigned user pretty name"
+                },
+                {
+                    "name": "AlertCount",
+                    "type": "int",
+                    "description": "Alert count"
+                },
+                {
+                    "name": "LowSeverityAlertCount",
+                    "type": "int",
+                    "description": "Low severity alert count"
+                },
+                {
+                    "name": "MedSeverityAlertCount",
+                    "type": "int",
+                    "description": "Med severity alert count"
+                },
+                {
+                    "name": "HighSeverityAlertCount",
+                    "type": "int",
+                    "description": "High severity alert count"
+                },
+                {
+                    "name": "CriticalSeverityAlertCount",
+                    "type": "int",
+                    "description": "Critical severity alert count"
+                },
+                {
+                    "name": "UserCount",
+                    "type": "int",
+                    "description": "User count"
+                },
+                {
+                    "name": "HostCount",
+                    "type": "int",
+                    "description": "Host count"
+                },
+                {
+                    "name": "Notes",
+                    "type": "string",
+                    "description": "Notes"
+                },
+                {
+                    "name": "ResolveComment",
+                    "type": "string",
+                    "description": "Resolve comment"
+                },
+                {
+                    "name": "ResolvedTimestamp",
+                    "type": "datetime",
+                    "description": "Resolved timestamp"
+                },
+                {
+                    "name": "ManualSeverity",
+                    "type": "string",
+                    "description": "Manual severity"
+                },
+                {
+                    "name": "ManualDescription",
+                    "type": "string",
+                    "description": "Manual description"
+                },
+                {
+                    "name": "XdrUrl",
+                    "type": "string",
+                    "description": "Xdr url"
+                },
+                {
+                    "name": "Starred",
+                    "type": "boolean",
+                    "description": "Starred"
+                },
+                {
+                    "name": "Hosts",
+                    "type": "dynamic",
+                    "description": "Hosts"
+                },
+                {
+                    "name": "Users",
+                    "type": "dynamic",
+                    "description": "Users"
+                },
+                {
+                    "name": "IncidentSources",
+                    "type": "dynamic",
+                    "description": "Incident sources"
+                },
+                {
+                    "name": "RuleBasedScore",
+                    "type": "int",
+                    "description": "Rule based score"
+                },
+                {
+                    "name": "ManualScore",
+                    "type": "int",
+                    "description": "Manual score"
+                },
+                {
+                    "name": "WildfireHits",
+                    "type": "int",
+                    "description": "Wildfire hits"
+                },
+                {
+                    "name": "AlertsGroupingStatus",
+                    "type": "string",
+                    "description": "Alerts grouping status"
+                },
+                {
+                    "name": "MitreTacticsIdsAndNames",
+                    "type": "dynamic",
+                    "description": "Mitre tactics ids and names"
+                },
+                {
+                    "name": "MitreTechniquesIdsAndNames",
+                    "type": "dynamic",
+                    "description": "Mitre techniques ids and names"
+                },
+                {
+                    "name": "AlertCategories",
+                    "type": "dynamic",
+                    "description": "Alert categories"
+                },
+                {
+                    "name": "OriginalTags",
+                    "type": "dynamic",
+                    "description": "Original tags"
+                },
+                {
+                    "name": "Tags",
+                    "type": "dynamic",
+                    "description": "Tags"
+                }
+            ]
+        }
+    }
+}

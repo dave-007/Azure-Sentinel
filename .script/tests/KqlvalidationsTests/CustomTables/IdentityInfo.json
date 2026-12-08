@@ -1,210 +1,305 @@
 {
-    "Name": "IdentityInfo",
-    "Properties": [
-        {
-            "name": "TimeGenerated",
-            "type": "DateTime"
-        },
-        {
-            "name": "AccountName",
-            "type": "String"
-        },
-        {
-            "name": "AccountDomain",
-            "type": "String"
-        },
-        {
-            "name": "AccountUpn",
-            "type": "String"
-        },
-        {
-            "name": "AccountSID",
-            "type": "String"
-        },
-        {
-            "name": "AccountObjectId",
-            "type": "String"
-        },
-        {
-            "name": "AccountTenantId",
-            "type": "String"
-        },
-        {
-            "name": "GivenName",
-            "type": "String"
-        },
-        {
-            "name": "Surname",
-            "type": "String"
-        },
-        {
-            "name": "OnPremisesExtensionAttributes",
-            "type": "String"
-        },
-        {
-            "name": "OnPremisesDistinguishedName",
-            "type": "String"
-        },
-        {
-            "name": "Tags",
-            "type": "String"
-        },
-        {
-            "name": "AccountCreationTime",
-            "type": "Datetime"
-        },
-        {
-            "name": "InvestigationPriority",
-            "type": "Int"
-        },
-        {
-            "name": "InvestigationPriorityPercentile",
-            "type": "Int"
-        },
-        {
-            "name": "RiskLevel",
-            "type": "String"
-        },
-        {
-            "name": "RiskLevelDetails",
-            "type": "String"
-        },
-        {
-            "name": "RiskState",
-            "type": "String"
-        },
-        {
-            "name": "BlastRadius",
-            "type": "String"
-        },
-        {
-            "name": "GroupMembership",
-            "type": "Dynamic"
-        },
-        {
-            "name": "AssignedRoles",
-            "type": "Dynamic"
-        },
-        {
-            "name": "Department",
-            "type": "String"
-        },
-        {
-            "name": "EmployeeId",
-            "type": "String"
-        },
-        {
-            "name": "JobTitle",
-            "type": "String"
-        },
-        {
-            "name": "MailAddress",
-            "type": "String"
-        },
-        {
-            "name": "AdditionalMailAddresses",
-            "type": "Dynamic"
-        },
-        {
-            "name": "Manager",
-            "type": "String"
-        },
-        {
-            "name": "StreetAddress",
-            "type": "Real"
-        },
-        {
-            "name": "City",
-            "type": "String"
-        },
-        {
-            "name": "Country",
-            "type": "String"
-        },
-        {
-            "name": "State",
-            "type": "String"
-        },
-        {
-            "name": "Phone",
-            "type": "String"
-        },
-        {
-            "name": "IsAccountEnabled",
-            "type": "Bool"
-        },
-        {
-            "name": "DeletedDateTime",
-            "type": "Datetime"
-        },
-        {
-            "name": "LastSeenDate",
-            "type": "Datetime"
-        },
-        {
-            "name": "UACFlags",
-            "type": "String"
-        }
-        ,
-        {
-            "name": "UACFlags",
-            "type": "String"
-        },
-        {
-            "name": "UserState",
-            "type": "String"
-        },
-        {
-            "name": "UserStateChangedOn",
-            "type": "Datetime"
-        },
-        {
-            "name": "UserType",
-            "type": "String"
-        },
-        {
-            "name": "ExtensionProperty",
-            "type": "Dynamic"
-        },
-        {
-            "name": "AccountCloudSID",
-            "type": "String"
-        },
-        {
-            "name": "IsMFARegistered",
-            "type": "Bool"
-        },
-        {
-            "name": "Applications",
-            "type": "String"
-        },
-        {
-            "name": "ServicePrincipals",
-            "type": "Dynamic"
-        },
-        {
-            "name": "SourceSystem",
-            "type": "String"
-        }
-        ,
-        {
-            "name": "Type",
-            "type": "String"
-        },
-        {
-            "name": "AccountDisplayName",
-            "type": "String"
-        },
-        {
-            "name": "TenantId",
-            "type": "String"
-        },
-        {
-            "name": "RelatedAccounts",
-            "type": "String"
-        },
-        {
-            "name": "EntityRiskScore",
-            "type": "String"
-        }    ]
+  "Name": "IdentityInfo",
+  "Properties": [
+    {
+      "Name": "AccountCloudSID",
+      "Type": "string"
+    },
+    {
+      "Name": "AccountCreationTime",
+      "Type": "datetime"
+    },
+    {
+      "Name": "AccountDisplayName",
+      "Type": "string"
+    },
+    {
+      "Name": "AccountDomain",
+      "Type": "string"
+    },
+    {
+      "Name": "AccountName",
+      "Type": "string"
+    },
+    {
+      "Name": "AccountObjectId",
+      "Type": "string"
+    },
+    {
+      "Name": "AccountSID",
+      "Type": "string"
+    },
+    {
+      "Name": "AccountTenantId",
+      "Type": "string"
+    },
+    {
+      "Name": "AccountUPN",
+      "Type": "string"
+    },
+    {
+      "Name": "AccountUpn",
+      "Type": "string"
+    },
+    {
+      "Name": "AdditionalMailAddresses",
+      "Type": "dynamic"
+    },
+    {
+      "Name": "Address",
+      "Type": "string"
+    },
+    {
+      "Name": "Applications",
+      "Type": "string"
+    },
+    {
+      "Name": "AssignedRoles",
+      "Type": "dynamic"
+    },
+    {
+      "Name": "_BilledSize",
+      "Type": "real"
+    },
+    {
+      "Name": "BlastRadius",
+      "Type": "string"
+    },
+    {
+      "Name": "ChangeSource",
+      "Type": "string"
+    },
+    {
+      "Name": "City",
+      "Type": "string"
+    },
+    {
+      "Name": "CloudSid",
+      "Type": "string"
+    },
+    {
+      "Name": "CompanyName",
+      "Type": "string"
+    },
+    {
+      "Name": "Country",
+      "Type": "string"
+    },
+    {
+      "Name": "CreatedDateTime",
+      "Type": "datetime"
+    },
+    {
+      "Name": "CriticalityLevel",
+      "Type": "int"
+    },
+    {
+      "Name": "DeletedDateTime",
+      "Type": "datetime"
+    },
+    {
+      "Name": "Department",
+      "Type": "string"
+    },
+    {
+      "Name": "DistinguishedName",
+      "Type": "string"
+    },
+    {
+      "Name": "EmailAddress",
+      "Type": "string"
+    },
+    {
+      "Name": "EmployeeId",
+      "Type": "string"
+    },
+    {
+      "Name": "EntityRiskScore",
+      "Type": "dynamic"
+    },
+    {
+      "Name": "ExtensionProperty",
+      "Type": "dynamic"
+    },
+    {
+      "Name": "GivenName",
+      "Type": "string"
+    },
+    {
+      "Name": "GroupMembership",
+      "Type": "dynamic"
+    },
+    {
+      "Name": "IdentityEnvironment",
+      "Type": "string"
+    },
+    {
+      "Name": "InvestigationPriority",
+      "Type": "int"
+    },
+    {
+      "Name": "InvestigationPriorityPercentile",
+      "Type": "int"
+    },
+    {
+      "Name": "IsAccountEnabled",
+      "Type": "bool"
+    },
+    {
+      "Name": "_IsBillable",
+      "Type": "string"
+    },
+    {
+      "Name": "IsMFARegistered",
+      "Type": "bool"
+    },
+    {
+      "Name": "IsServiceAccount",
+      "Type": "bool"
+    },
+    {
+      "Name": "JobTitle",
+      "Type": "string"
+    },
+    {
+      "Name": "LastSeenDate",
+      "Type": "datetime"
+    },
+    {
+      "Name": "MailAddress",
+      "Type": "string"
+    },
+    {
+      "Name": "Manager",
+      "Type": "string"
+    },
+    {
+      "Name": "OnPremObjectId",
+      "Type": "string"
+    },
+    {
+      "Name": "OnPremSid",
+      "Type": "string"
+    },
+    {
+      "Name": "OnPremisesDistinguishedName",
+      "Type": "string"
+    },
+    {
+      "Name": "OnPremisesExtensionAttributes",
+      "Type": "string"
+    },
+    {
+      "Name": "OtherMailAddresses",
+      "Type": "dynamic"
+    },
+    {
+      "Name": "Phone",
+      "Type": "string"
+    },
+    {
+      "Name": "PrivilegedEntraPimRoles",
+      "Type": "dynamic"
+    },
+    {
+      "Name": "RelatedAccounts",
+      "Type": "dynamic"
+    },
+    {
+      "Name": "ReportId",
+      "Type": "string"
+    },
+    {
+      "Name": "RiskLevel",
+      "Type": "string"
+    },
+    {
+      "Name": "RiskLevelDetails",
+      "Type": "string"
+    },
+    {
+      "Name": "RiskState",
+      "Type": "string"
+    },
+    {
+      "Name": "RiskStatus",
+      "Type": "string"
+    },
+    {
+      "Name": "SAMAccountName",
+      "Type": "string"
+    },
+    {
+      "Name": "ServicePrincipals",
+      "Type": "dynamic"
+    },
+    {
+      "Name": "SipProxyAddress",
+      "Type": "string"
+    },
+    {
+      "Name": "SourceProviders",
+      "Type": "dynamic"
+    },
+    {
+      "Name": "SourceSystem",
+      "Type": "string"
+    },
+    {
+      "Name": "State",
+      "Type": "string"
+    },
+    {
+      "Name": "StreetAddress",
+      "Type": "string"
+    },
+    {
+      "Name": "Surname",
+      "Type": "string"
+    },
+    {
+      "Name": "Tags",
+      "Type": "dynamic"
+    },
+    {
+      "Name": "TenantId",
+      "Type": "string"
+    },
+    {
+      "Name": "TenantMembershipType",
+      "Type": "string"
+    },
+    {
+      "Name": "TimeGenerated",
+      "Type": "datetime"
+    },
+    {
+      "Name": "Type",
+      "Type": "string"
+    },
+    {
+      "Name": "UACFlags",
+      "Type": "string"
+    },
+    {
+      "Name": "UserAccountControl",
+      "Type": "dynamic"
+    },
+    {
+      "Name": "UserState",
+      "Type": "string"
+    },
+    {
+      "Name": "UserStateChangedOn",
+      "Type": "datetime"
+    },
+    {
+      "Name": "UserType",
+      "Type": "string"
+    },
+    {
+      "Name": "Timestamp",
+      "Type": "datetime"
+    }
+  ]
 }

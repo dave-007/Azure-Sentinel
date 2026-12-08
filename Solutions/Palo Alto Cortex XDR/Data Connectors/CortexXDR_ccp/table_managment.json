@@ -1,0 +1,116 @@
+{
+    "name": "PaloAltoCortexXDR_Audit_Management_CL",
+    "type": "Microsoft.OperationalInsights/workspaces/tables",
+    "apiVersion": "2022-10-01",
+    "tags": {
+        "StreamName": "Custom-CortexXdrStreamManagement"
+    },
+    "properties": {
+        "schema": {
+            "name": "PaloAltoCortexXDR_Audit_Management_CL",
+            "description": "Palo Alto Cortex XDR logs",
+            "columns": [
+                {
+                    "name": "TimeGenerated",
+                    "type": "datetime",
+                    "isDefaultDisplay": true
+                },
+                {
+                    "name": "ConnectorName",
+                    "type": "string",
+                    "description": "Connector name"
+                },
+                {
+                    "name": "AuditId",
+                    "type": "int",
+                    "description": "Audit id"
+                },
+                {
+                    "name": "AuditOwnerName",
+                    "type": "string",
+                    "description": "Audit owner name"
+                },
+                {
+                    "name": "AuditOwnerEmail",
+                    "type": "string",
+                    "description": "Audit owner email"
+                },
+                {
+                    "name": "AuditAssetJSON",
+                    "type": "dynamic",
+                    "description": "Audit asset json"
+                },
+                {
+                    "name": "AuditAssetNames",
+                    "type": "string",
+                    "description": "Audit asset names"
+                },
+                {
+                    "name": "AuditHostName",
+                    "type": "string",
+                    "description": "Audit host name"
+                },
+                {
+                    "name": "AuditResult",
+                    "type": "string",
+                    "description": "Audit result"
+                },
+                {
+                    "name": "AuditReason",
+                    "type": "string",
+                    "description": "Audit reason"
+                },
+                {
+                    "name": "AuditDescription",
+                    "type": "string",
+                    "description": "Audit description"
+                },
+                {
+                    "name": "AuditEntity",
+                    "type": "string",
+                    "description": "Audit entity"
+                },
+                {
+                    "name": "AuditEntitySubtype",
+                    "type": "string",
+                    "description": "Audit entity subtype"
+                },
+                {
+                    "name": "AuditSessionId",
+                    "type": "int",
+                    "description": "Audit session id"
+                },
+                {
+                    "name": "AuditCaseId",
+                    "type": "int",
+                    "description": "Audit case id"
+                },
+                {
+                    "name": "AuditInsertTime",
+                    "type": "datetime",
+                    "description": "Audit insert time"
+                },
+                {
+                    "name": "AuditSeverity",
+                    "type": "string",
+                    "description": "Audit severity"
+                },
+                {
+                    "name": "AuditSourceIp",
+                    "type": "string",
+                    "description": "Audit source ip"
+                },
+                {
+                    "name": "AuditUserAgent",
+                    "type": "string",
+                    "description": "Audit user agent"
+                },
+                {
+                    "name": "AuditUserRoles",
+                    "type": "dynamic",
+                    "description": "Audit user roles"
+                }
+            ]
+        }
+    }
+}

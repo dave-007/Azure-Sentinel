@@ -2,16 +2,18 @@
   "Name": "Mulesoft",
   "Author": "Microsoft - support@microsoft.com",
   "Logo": "<img src=\"https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Logos/Azure_Sentinel.svg\" width=\"75px\" height=\"75px\">",
-  "Description": "The [MuleSoft Cloudhub](https://www.mulesoft.com/platform/saas/cloudhub-ipaas-cloud-based-integration) solution provides the capability to retrieve logs from Cloudhub applications using the Cloudhub API and more events into Microsoft Sentinel through the REST API.\n\n**Underlying Microsoft Technologies used:**\n\nThis solution takes a dependency on the following technologies, and some of these dependencies either may be in [Preview](https://azure.microsoft.com/support/legal/preview-supplemental-terms/) state or might result in additional ingestion or operational costs:\n\na. [Azure Monitor HTTP Data Collector API](https://docs.microsoft.com/azure/azure-monitor/logs/data-collector-api)\n\nb. [Azure Functions](https://azure.microsoft.com/services/functions/#overview)\n\n**Data Connectors:** 1, **Parsers:** 1\n\n[Learn more about Microsoft Sentinel](https://aka.ms/azuresentinel) | [Learn more about Solutions](https://aka.ms/azuresentinelsolutionsdoc)",
+  "Description": "The [MuleSoft Cloudhub](https://www.mulesoft.com/platform/saas/cloudhub-ipaas-cloud-based-integration) solution ingests CloudHub data into Microsoft Sentinel. Its Alerts CCF connector uses Connected App OAuth2 for CloudHub 1.0 or 2.0 to collect alert configuration snapshots using the corresponding API. The separate Logs CCF connector receives application logs from a customer-configured, Azure Monitor-compatible sender. A legacy Azure Function connector is also included.\n\n**Underlying Microsoft Technologies used:**\n\nDependencies can be in [Preview](https://azure.microsoft.com/support/legal/preview-supplemental-terms/) or incur additional costs:\n\na. [Codeless Connector Framework](https://learn.microsoft.com/azure/sentinel/create-codeless-connector)\n\nb. [Logs Ingestion API](https://learn.microsoft.com/azure/azure-monitor/logs/logs-ingestion-api-overview)\n\nc. [Data Collection Rules](https://learn.microsoft.com/azure/azure-monitor/essentials/data-collection-rule-overview)\n\nd. [Azure Functions](https://azure.microsoft.com/services/functions/)",
   "Data Connectors": [
-    "Data Connectors/MuleSoft_Cloudhub_API_FunctionApp.json"
+    "Data Connectors/MuleSoft_Cloudhub_API_FunctionApp.json",
+    "Data Connectors/MulesoftLogs_CCF/MulesoftLogs_ConnectorDefinition.json",
+    "Data Connectors/MulesoftCloudHubAlerts_CCF/MuleSoftCloudHubAlerts_ConnectorDefinition.json"
   ],
   "Parsers": [
     "Parsers/MuleSoftCloudhub.yaml"
   ],
   "Metadata": "SolutionMetadata.json",
-  "BasePath": "C:\\GitHub\\Azure-Sentinel\\Solutions\\Mulesoft",
-  "Version": "3.0.0",
+  "BasePath": "C:\\Sentinel\\Azure-Sentinel\\Solutions\\Mulesoft",
+  "Version": "3.2.2",
   "TemplateSpec": true,
   "Is1PConnector": false
 }

@@ -1,0 +1,455 @@
+{
+  "name": "SnowflakeQueryV3_CL",
+  "type": "Microsoft.OperationalInsights/workspaces/tables",
+  "apiVersion": "2022-10-01",
+  "tags": {
+    "StreamName": "Custom-SnowflakeQueryV3_CL",
+    "DataSource": "Snowflake",
+    "Category": "Security"
+  },
+  "properties": {
+    "retentionInDays": 180,
+    "schema": {
+      "name": "SnowflakeQueryV3_CL",
+      "description": "Snowflake Query Data",
+      "columns": [
+        {
+          "name": "TimeGenerated",
+          "type": "datetime",
+          "isDefaultDisplay": true,
+          "description": "Time the record was ingested into the workspace; set by the data collection rule at ingestion, not the Snowflake event time."
+        },
+        {
+          "name": "QueryId",
+          "type": "string",
+          "description": "Internal identifier Snowflake assigned to this query."
+        },
+        {
+          "name": "QueryText",
+          "type": "string",
+          "description": "SQL statement text submitted for execution."
+        },
+        {
+          "name": "DatabaseId",
+          "type": "string",
+          "description": "Internal identifier of the database in use when the query ran."
+        },
+        {
+          "name": "DatabaseName",
+          "type": "string",
+          "description": "Database in use when the query ran."
+        },
+        {
+          "name": "SchemaId",
+          "type": "string",
+          "description": "Internal identifier of the schema in use when the query ran."
+        },
+        {
+          "name": "SchemaName",
+          "type": "string",
+          "description": "Schema in use when the query ran."
+        },
+        {
+          "name": "QueryType",
+          "type": "string",
+          "description": "Category of the statement, such as SELECT, INSERT or CREATE_TABLE."
+        },
+        {
+          "name": "SessionId",
+          "type": "string",
+          "description": "Session in which the statement was submitted."
+        },
+        {
+          "name": "AuthnEventId",
+          "type": "string",
+          "description": "Authentication event that established the session, linking the query to a sign-in record."
+        },
+        {
+          "name": "UserName",
+          "type": "string",
+          "description": "Snowflake user that submitted the query."
+        },
+        {
+          "name": "RoleName",
+          "type": "string",
+          "description": "Role active in the session when the query ran."
+        },
+        {
+          "name": "WarehouseId",
+          "type": "string",
+          "description": "Internal identifier of the virtual warehouse that executed the query."
+        },
+        {
+          "name": "WarehouseName",
+          "type": "string",
+          "description": "Virtual warehouse that executed the query."
+        },
+        {
+          "name": "WarehouseSize",
+          "type": "string",
+          "description": "Size of the virtual warehouse at execution time, such as X-Small or Large."
+        },
+        {
+          "name": "WarehouseType",
+          "type": "string",
+          "description": "Type of the virtual warehouse, such as STANDARD or SNOWPARK-OPTIMIZED."
+        },
+        {
+          "name": "ClusterNumber",
+          "type": "string",
+          "description": "Cluster within a multi-cluster warehouse that executed the query."
+        },
+        {
+          "name": "QueryTag",
+          "type": "string",
+          "description": "Value of the QUERY_TAG session parameter set by the client."
+        },
+        {
+          "name": "ExecutionStatus",
+          "type": "string",
+          "description": "Final state of the statement, such as SUCCESS, FAIL or INCIDENT."
+        },
+        {
+          "name": "ErrorCode",
+          "type": "string",
+          "description": "Snowflake error code returned when the statement failed."
+        },
+        {
+          "name": "ErrorMessage",
+          "type": "string",
+          "description": "Reason the statement failed."
+        },
+        {
+          "name": "StartTime",
+          "type": "string",
+          "description": "Time the statement began executing."
+        },
+        {
+          "name": "EndTime",
+          "type": "string",
+          "description": "Time the statement finished executing."
+        },
+        {
+          "name": "TotalElapsedTime",
+          "type": "string",
+          "description": "Wall-clock duration of the statement, in milliseconds."
+        },
+        {
+          "name": "BytesScanned",
+          "type": "string",
+          "description": "Volume of data scanned while executing the statement, in bytes."
+        },
+        {
+          "name": "PercentageScannedFromCache",
+          "type": "string",
+          "description": "Proportion of scanned data served from the local warehouse cache."
+        },
+        {
+          "name": "BytesWritten",
+          "type": "string",
+          "description": "Volume of data written by the statement, in bytes."
+        },
+        {
+          "name": "BytesWrittenToResult",
+          "type": "string",
+          "description": "Volume written to the result set, in bytes."
+        },
+        {
+          "name": "BytesReadFromResult",
+          "type": "string",
+          "description": "Volume read from a cached result set, in bytes."
+        },
+        {
+          "name": "RowsProduced",
+          "type": "string",
+          "description": "Number of rows returned or produced by the statement."
+        },
+        {
+          "name": "RowsInserted",
+          "type": "string",
+          "description": "Number of rows inserted by the statement."
+        },
+        {
+          "name": "RowsUpdated",
+          "type": "string",
+          "description": "Number of rows updated by the statement."
+        },
+        {
+          "name": "RowsDeleted",
+          "type": "string",
+          "description": "Number of rows removed by the statement."
+        },
+        {
+          "name": "RowsUnloaded",
+          "type": "string",
+          "description": "Number of rows exported during a data unload operation."
+        },
+        {
+          "name": "BytesDeleted",
+          "type": "string",
+          "description": "Volume of data removed by the statement, in bytes."
+        },
+        {
+          "name": "PartitionsScanned",
+          "type": "string",
+          "description": "Number of micro-partitions scanned while executing the statement."
+        },
+        {
+          "name": "PartitionsTotal",
+          "type": "string",
+          "description": "Total micro-partitions in the objects the statement referenced."
+        },
+        {
+          "name": "BytesSpilledToLocalStorage",
+          "type": "string",
+          "description": "Volume spilled to local disk when the statement exceeded memory, in bytes."
+        },
+        {
+          "name": "BytesSpilledToRemoteStorage",
+          "type": "string",
+          "description": "Volume spilled to remote storage when the statement exceeded local disk, in bytes."
+        },
+        {
+          "name": "BytesSentOverTheNetwork",
+          "type": "string",
+          "description": "Volume transferred over the network during execution, in bytes."
+        },
+        {
+          "name": "CompilationTime",
+          "type": "string",
+          "description": "Time spent compiling the statement, in milliseconds."
+        },
+        {
+          "name": "ExecutionTime",
+          "type": "string",
+          "description": "Time spent executing the statement, in milliseconds."
+        },
+        {
+          "name": "QueuedProvisioningTime",
+          "type": "string",
+          "description": "Time spent waiting while warehouse compute was provisioned, in milliseconds."
+        },
+        {
+          "name": "QueuedRepairTime",
+          "type": "string",
+          "description": "Time spent waiting while the warehouse was being repaired, in milliseconds."
+        },
+        {
+          "name": "QueuedOverloadTime",
+          "type": "string",
+          "description": "Time spent waiting because the warehouse was overloaded, in milliseconds."
+        },
+        {
+          "name": "TransactionBlockedTime",
+          "type": "string",
+          "description": "Time blocked by a concurrent transaction holding a lock, in milliseconds."
+        },
+        {
+          "name": "OutboundDataTransferCloud",
+          "type": "string",
+          "description": "Cloud provider that data was transferred out to."
+        },
+        {
+          "name": "OutboundDataTransferRegion",
+          "type": "string",
+          "description": "Region that data was transferred out to."
+        },
+        {
+          "name": "OutboundDataTransferBytes",
+          "type": "string",
+          "description": "Volume transferred out of the region or cloud, in bytes."
+        },
+        {
+          "name": "InboundDataTransferCloud",
+          "type": "string",
+          "description": "Cloud provider that data was transferred in from."
+        },
+        {
+          "name": "InboundDataTransferRegion",
+          "type": "string",
+          "description": "Region that data was transferred in from."
+        },
+        {
+          "name": "InboundDataTransferBytes",
+          "type": "string",
+          "description": "Volume transferred into the region or cloud, in bytes."
+        },
+        {
+          "name": "ListExternalFilesTime",
+          "type": "string",
+          "description": "Time spent listing files in external stages, in milliseconds."
+        },
+        {
+          "name": "CreditsUsedCloudServices",
+          "type": "string",
+          "description": "Snowflake credits consumed by cloud services for this statement."
+        },
+        {
+          "name": "ReleaseVersion",
+          "type": "string",
+          "description": "Snowflake release that served the statement."
+        },
+        {
+          "name": "ExternalFunctionTotalInvocations",
+          "type": "string",
+          "description": "Number of times external functions were called during execution."
+        },
+        {
+          "name": "ExternalFunctionTotalSentRows",
+          "type": "string",
+          "description": "Rows sent to external functions during execution."
+        },
+        {
+          "name": "ExternalFunctionTotalReceivedRows",
+          "type": "string",
+          "description": "Rows received back from external functions."
+        },
+        {
+          "name": "ExternalFunctionTotalSentBytes",
+          "type": "string",
+          "description": "Volume sent to external functions, in bytes."
+        },
+        {
+          "name": "ExternalFunctionTotalReceivedBytes",
+          "type": "string",
+          "description": "Volume received back from external functions, in bytes."
+        },
+        {
+          "name": "QueryLoadPercent",
+          "type": "string",
+          "description": "Approximate share of warehouse compute the statement consumed."
+        },
+        {
+          "name": "IsClientGeneratedStatement",
+          "type": "string",
+          "description": "Whether the statement was generated by the client driver rather than submitted by a user."
+        },
+        {
+          "name": "QueryAccelerationBytesScanned",
+          "type": "string",
+          "description": "Volume scanned by the query acceleration service, in bytes."
+        },
+        {
+          "name": "QueryAccelerationPartitionsScanned",
+          "type": "string",
+          "description": "Micro-partitions scanned by the query acceleration service."
+        },
+        {
+          "name": "QueryAccelerationUpperLimitScaleFactor",
+          "type": "string",
+          "description": "Highest scale factor the query acceleration service could have applied."
+        },
+        {
+          "name": "TransactionId",
+          "type": "string",
+          "description": "Transaction the statement executed within."
+        },
+        {
+          "name": "ChildQueriesWaitTime",
+          "type": "string",
+          "description": "Time spent waiting on child statements, in milliseconds."
+        },
+        {
+          "name": "RoleType",
+          "type": "string",
+          "description": "Type of the active role, such as ROLE or DATABASE_ROLE."
+        },
+        {
+          "name": "QueryHash",
+          "type": "string",
+          "description": "Hash of the statement text, used to group identical statements."
+        },
+        {
+          "name": "QueryHashVersion",
+          "type": "string",
+          "description": "Version of the algorithm used to compute the statement hash."
+        },
+        {
+          "name": "QueryParameterizedHash",
+          "type": "string",
+          "description": "Hash of the statement with literals removed, grouping statements that differ only by parameters."
+        },
+        {
+          "name": "QueryParameterizedHashVersion",
+          "type": "string",
+          "description": "Version of the algorithm used to compute the parameterized hash."
+        },
+        {
+          "name": "SecondaryRoleStats",
+          "type": "string",
+          "description": "Information about secondary roles active during execution."
+        },
+        {
+          "name": "RowsWrittenToResult",
+          "type": "string",
+          "description": "Number of rows written to the result set."
+        },
+        {
+          "name": "QueryRetryTime",
+          "type": "string",
+          "description": "Time spent retrying the statement after a failure, in milliseconds."
+        },
+        {
+          "name": "QueryRetryCause",
+          "type": "string",
+          "description": "Reason the statement was retried."
+        },
+        {
+          "name": "FaultHandlingTime",
+          "type": "string",
+          "description": "Time spent handling faults during execution, in milliseconds."
+        },
+        {
+          "name": "UserType",
+          "type": "string",
+          "description": "Category of the submitting account, such as PERSON or SERVICE."
+        },
+        {
+          "name": "UserDatabaseName",
+          "type": "string",
+          "description": "Database associated with the submitting account."
+        },
+        {
+          "name": "UserDatabaseId",
+          "type": "string",
+          "description": "Internal identifier of the database associated with the submitting account."
+        },
+        {
+          "name": "UserSchemaName",
+          "type": "string",
+          "description": "Schema associated with the submitting account."
+        },
+        {
+          "name": "UserSchemaId",
+          "type": "string",
+          "description": "Internal identifier of the schema associated with the submitting account."
+        },
+        {
+          "name": "ResourceConstraint",
+          "type": "string",
+          "description": "Resource constraint applied to the statement."
+        },
+        {
+          "name": "Generation",
+          "type": "string",
+          "description": "Generation of the compute resources that served the statement."
+        },
+        {
+          "name": "BindValues",
+          "type": "string",
+          "description": "Bind variable values supplied with the statement."
+        },
+        {
+          "name": "AgentType",
+          "type": "string",
+          "description": "Type of agent that submitted the statement."
+        },
+        {
+          "name": "SnowflakeAccountIdentifier",
+          "type": "string",
+          "description": "Snowflake account identifier configured for this connection; hard-coded on every record so it can be differentiated."
+        }
+      ]
+    }
+  }
+}

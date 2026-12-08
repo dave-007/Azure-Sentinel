@@ -1,0 +1,225 @@
+{
+    "name": "CortexXDRDataConnector",
+    "apiVersion": "2025-07-01-preview",
+    "type": "Microsoft.SecurityInsights/dataConnectorDefinitions",
+    "location": "{{location}}",
+    "kind": "Customizable",
+    "properties": {
+        "connectorUiConfig": {
+            "id": "CortexXDRDataConnector",
+            "title": "Palo Alto Cortex XDR (via Codeless Connector Framework)",
+            "publisher": "Microsoft",
+            "descriptionMarkdown": "Ingests Palo Alto Cortex XDR incidents, alerts, endpoint inventory, agent audit and management audit logs. Endpoint inventory is enriched with Get Endpoint details, including Last Origin IP.",
+            "graphQueries": [
+                {
+                    "metricName": "Total incident logs received",
+                    "legend": "Palo Alto Cortex XDR incident Logs",
+                    "baseQuery": "PaloAltoCortexXDR_Incidents_CL"
+                },
+                {
+                    "metricName": "Total Endpoint logs received",
+                    "legend": "Palo Alto Cortex XDR endpoint Logs",
+                    "baseQuery": "PaloAltoCortexXDR_Endpoints_CL"
+                },
+                {
+                    "metricName": "Total Audit Management logs received",
+                    "legend": "Palo Alto Cortex XDR Audit Management Logs",
+                    "baseQuery": "PaloAltoCortexXDR_Audit_Management_CL"
+                },
+                {
+                    "metricName": "Total Agent Audit logs received",
+                    "legend": "Palo Alto Cortex XDR Agent Audit Logs",
+                    "baseQuery": "PaloAltoCortexXDR_Audit_Agent_CL"
+                },
+                {
+                    "metricName": "Total Alert logs received",
+                    "legend": "Palo Alto Cortex XDR Alert Logs",
+                    "baseQuery": "PaloAltoCortexXDR_Alerts_CL"
+                }
+            ],
+            "sampleQueries": [
+                {
+                    "description": "Get Sample of Cortex XDR incident logs",
+                    "query": "PaloAltoCortexXDR_Incidents_CL| take 10"
+                },
+                {
+                    "description": "Get Sample of Cortex XDR endpoint logs",
+                    "query": "PaloAltoCortexXDR_Endpoints_CL| take 10"
+                },
+                {
+                    "description": "Get Sample of Cortex XDR alert logs",
+                    "query": "PaloAltoCortexXDR_Alerts_CL| take 10"
+                },
+                {
+                    "description": "Get Sample of Cortex XDR Audit Management logs",
+                    "query": "PaloAltoCortexXDR_Audit_Management_CL| take 10"
+                },
+                {
+                    "description": "Get Sample of Cortex XDR Agent Audit logs",
+                    "query": "PaloAltoCortexXDR_Audit_Agent_CL| take 10"
+                }
+            ],
+            "dataTypes": [
+                {
+                    "name": "PaloAltoCortexXDR_Incidents_CL",
+                    "lastDataReceivedQuery": "PaloAltoCortexXDR_Incidents_CL\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+                },
+                {
+                    "name": "PaloAltoCortexXDR_Endpoints_CL",
+                    "lastDataReceivedQuery": "PaloAltoCortexXDR_Endpoints_CL\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+                },
+                {
+                    "name": "PaloAltoCortexXDR_Alerts_CL",
+                    "lastDataReceivedQuery": "PaloAltoCortexXDR_Alerts_CL\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+                },
+                {
+                    "name": "PaloAltoCortexXDR_Audit_Management_CL",
+                    "lastDataReceivedQuery": "PaloAltoCortexXDR_Audit_Management_CL\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+                },
+                {
+                    "name": "PaloAltoCortexXDR_Audit_Agent_CL",
+                    "lastDataReceivedQuery": "PaloAltoCortexXDR_Audit_Agent_CL\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+                }
+            ],
+            "connectivityCriteria": [
+                {
+                    "type": "HasDataConnectors"
+                }
+            ],
+            "availability": {
+                "isPreview": false,
+                "status": 1
+            },
+            "permissions": {
+                "resourceProvider": [
+                    {
+                        "provider": "Microsoft.OperationalInsights/workspaces",
+                        "permissionsDisplayText": "Read and Write permissions are required.",
+                        "providerDisplayName": "Workspace",
+                        "scope": "Workspace",
+                        "requiredPermissions": {
+                            "write": true,
+                            "read": true,
+                            "delete": true,
+                            "action": false
+                        }
+                    }
+                ]
+            },
+            "instructionSteps": [
+                {
+                    "title": "Configuration steps for the Palo Alto Cortex XDR API",
+                    "description": "Follow the instructions below to obtain your API URL and API Token.",
+                    "instructions": [
+                        {
+                            "type": "Markdown",
+                            "parameters": {
+                                "content": "For more information, see the [Cortex XDR API guide](https://cortex-docs.paloaltonetworks.com/xdr-3-api/get-started-with-cortex-xdr-apis)."
+                            }
+                        },
+                        {
+                            "type": "Markdown",
+                            "parameters": {
+                                "content": "#### 1. Retrieve API URL\nLog in to your Cortex XDR console. Navigate to **Settings > Configurations > Integrations > API Keys** and select **Copy API URL**."
+                            }
+                        },
+                        {
+                            "type": "Markdown",
+                            "parameters": {
+                                "content": "#### 2. Retrieve API Token\nOn the **API Keys** page, select **New Key**, choose **Standard**, and select **Generate**. Copy the API Token and its API Key ID. Give the key read access to incidents, alerts, endpoints and audits.\n\n**Standard keys only:** Advanced keys are not supported."
+                            }
+                        },
+                        {
+                            "type": "DataConnectorsGrid",
+                            "parameters": {
+                                "mapping": [
+                                    {
+                                        "columnName": "Connection Name",
+                                        "columnValue": "properties.addOnAttributes.friendlyName"
+                                    },
+                                    {
+                                        "columnName": "Feed",
+                                        "columnValue": "properties.dataType"
+                                    },
+                                    {
+                                        "columnName": "API Endpoint",
+                                        "columnValue": "properties.request.apiEndpoint"
+                                    }
+                                ],
+                                "menuItems": [
+                                    "DeleteConnector"
+                                ]
+                            }
+                        },
+                        {
+                            "type": "ContextPane",
+                            "parameters": {
+                                "isPrimary": true,
+                                "label": "Add connection",
+                                "title": "Add Cortex XDR connection",
+                                "contextPaneType": "DataConnectorsContextPane",
+                                "instructionSteps": [
+                                    {
+                                        "title": "Connection settings",
+                                        "description": "Provide the connection parameters for this data source.",
+                                        "instructions": [
+                                            {
+                                                "type": "Textbox",
+                                                "parameters": {
+                                                    "label": "Connection Name",
+                                                    "placeholder": "Unique name for this Cortex XDR connection",
+                                                    "type": "text",
+                                                    "name": "friendlyName",
+                                                    "validations": {
+                                                        "required": true
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "type": "Textbox",
+                                                "parameters": {
+                                                    "label": "Base API URL",
+                                                    "placeholder": "API URL copied from the Cortex XDR console",
+                                                    "type": "text",
+                                                    "name": "apiUrl",
+                                                    "validations": {
+                                                        "required": true
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "type": "Textbox",
+                                                "parameters": {
+                                                    "label": "API Key ID",
+                                                    "placeholder": "API ID",
+                                                    "type": "text",
+                                                    "name": "apiId",
+                                                    "validations": {
+                                                        "required": true
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "type": "Textbox",
+                                                "parameters": {
+                                                    "label": "API Token",
+                                                    "placeholder": "API Token",
+                                                    "type": "password",
+                                                    "name": "apiToken",
+                                                    "validations": {
+                                                        "required": true
+                                                    }
+                                                }
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ],
+            "isConnectivityCriteriasMatchSome": false
+        }
+    }
+}

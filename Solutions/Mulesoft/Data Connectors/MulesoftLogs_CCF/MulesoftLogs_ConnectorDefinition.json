@@ -1,0 +1,212 @@
+{
+  "name": "MulesoftCloudhubPushConnector",
+  "apiVersion": "2025-07-01-preview",
+  "type": "Microsoft.SecurityInsights/dataConnectorDefinitions",
+  "location": "{{location}}",
+  "kind": "Customizable",
+  "properties": {
+    "connectorUiConfig": {
+      "id": "MulesoftCloudhubPushConnector",
+      "title": "MuleSoft CloudHub Logs (Push Connector via Codeless Connector Framework)",
+      "publisher": "Microsoft",
+      "descriptionMarkdown": "Receive MuleSoft CloudHub application logs through the Azure Monitor Logs Ingestion API. Configure each application with a compatible custom asynchronous Log4j appender, or forward through an external collector that supports this API and the connector's schema. This connector deploys the receiving resources; it does not include a sender, discover applications, or call the CloudHub application/log APIs. Use the setup steps below to configure and validate your sender.",
+      "graphQueriesTableName": "MuleSoftCloudhubLogs_CL",
+      "graphQueries": [
+        {
+          "metricName": "Total logs received",
+          "legend": "MuleSoft CloudHub Logs",
+          "baseQuery": "{{graphQueriesTableName}}"
+        },
+        {
+          "metricName": "Error logs",
+          "legend": "Errors",
+          "baseQuery": "{{graphQueriesTableName}} | where Level == 'ERROR' or Level == 'FATAL'"
+        },
+        {
+          "metricName": "Warning logs",
+          "legend": "Warnings",
+          "baseQuery": "{{graphQueriesTableName}} | where Level == 'WARN' or Level == 'WARNING'"
+        },
+        {
+          "metricName": "Exception logs",
+          "legend": "Exceptions",
+          "baseQuery": "{{graphQueriesTableName}} | where isnotempty(Exception)"
+        }
+      ],
+      "sampleQueries": [
+        {
+          "description": "Summarize by log level",
+          "query": "{{graphQueriesTableName}}\n| summarize count() by Level"
+        },
+        {
+          "description": "Summarize by application",
+          "query": "{{graphQueriesTableName}}\n| summarize count() by ApplicationDomainName"
+        },
+        {
+          "description": "Summarize by logger",
+          "query": "{{graphQueriesTableName}}\n| summarize count() by Logger"
+        },
+        {
+          "description": "Summarize by worker",
+          "query": "{{graphQueriesTableName}}\n| summarize count() by WorkerId"
+        },
+        {
+          "description": "Get sample of 20 recent logs",
+          "query": "{{graphQueriesTableName}}\n| take 20"
+        }
+      ],
+      "dataTypes": [
+        {
+          "name": "MuleSoftCloudhubLogs_CL",
+          "lastDataReceivedQuery": "MuleSoftCloudhubLogs_CL\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+        }
+      ],
+      "connectivityCriteria": [
+        {
+          "type": "HasDataConnectors"
+        },
+        {
+          "type": "IsConnectedQuery",
+          "value": [
+            "MuleSoftCloudhubLogs_CL | where TimeGenerated > ago(1h) | take 1"
+          ]
+        }
+      ],
+      "availability": {
+        "isPreview": true,
+        "status": 1
+      },
+      "permissions": {
+        "resourceProvider": [
+          {
+            "provider": "Microsoft.OperationalInsights/workspaces",
+            "permissionsDisplayText": "Read and Write permissions are required.",
+            "providerDisplayName": "Workspace",
+            "scope": "Workspace",
+            "requiredPermissions": {
+              "write": true,
+              "read": true,
+              "delete": false,
+              "action": false
+            }
+          }
+        ],
+        "customs": [
+          {
+            "name": "Microsoft.Insights/dataCollectionEndpoints",
+            "description": "Data Collection Endpoint is required for the modern push connector to receive data from the external security system."
+          },
+          {
+            "name": "Microsoft.Insights/dataCollectionRules",
+            "description": "Data Collection Rule is required to define the schema and transformations for incoming data."
+          },
+          {
+            "name": "Microsoft.Authorization/roleAssignments",
+            "description": "Role assignment is required to grant the Entra application permissions to send data to the Data Collection Rule."
+          }
+        ]
+      },
+      "instructionSteps": [
+        {
+          "title": "1. Deploy the receiving resources",
+          "description": "Select Deploy to provision the receiving resources and obtain the configuration values below. Deployment does not configure MuleSoft applications or start forwarding logs. Your sender needs an Entra access token and Monitoring Metrics Publisher access on the DCR. See the [Logs Ingestion API overview](https://learn.microsoft.com/azure/azure-monitor/logs/logs-ingestion-api-overview).",
+          "instructions": [
+            {
+              "type": "Markdown",
+              "parameters": {
+                "content": "Deploy the Log Analytics table, Data Collection Endpoint (DCE), Data Collection Rule (DCR), and Entra application with ingestion permissions."
+              }
+            },
+            {
+              "type": "DeployPushConnectorButton",
+              "parameters": {
+                "label": "Deploy MuleSoft CloudHub Logs receiving resources",
+                "applicationDisplayName": "MuleSoft CloudHub Logs Push Connector"
+              }
+            },
+            {
+              "type": "Markdown",
+              "parameters": {
+                "content": "### Sender configuration\n\nCopy these values into your compatible appender or external collector. The DCR value below is its immutable ID, not its ARM resource ID. Use Entra application credentials, not MuleSoft Connected App credentials."
+              }
+            },
+            {
+              "type": "CopyableLabel",
+              "parameters": {
+                "fillWith": [
+                  "TenantId"
+                ],
+                "label": "Tenant ID (Directory ID)",
+                "value": "{0}"
+              }
+            },
+            {
+              "type": "CopyableLabel",
+              "parameters": {
+                "fillWith": [
+                  "ApplicationId"
+                ],
+                "label": "Entra App Registration Application ID",
+                "value": "{0}"
+              }
+            },
+            {
+              "type": "CopyableLabel",
+              "parameters": {
+                "fillWith": [
+                  "ApplicationSecret"
+                ],
+                "label": "Entra App Registration Secret",
+                "value": "{0}"
+              }
+            },
+            {
+              "type": "CopyableLabel",
+              "parameters": {
+                "fillWith": [
+                  "DataCollectionEndpoint"
+                ],
+                "label": "Data Collection Endpoint Url",
+                "value": "{0}"
+              }
+            },
+            {
+              "type": "CopyableLabel",
+              "parameters": {
+                "fillWith": [
+                  "DataCollectionRuleId"
+                ],
+                "label": "Data Collection Rule Immutable ID",
+                "value": "{0}"
+              }
+            },
+            {
+              "type": "CopyableLabel",
+              "parameters": {
+                "fillWith": [],
+                "label": "Stream Name",
+                "value": "Custom-MuleSoftCloudhubLogs_CL"
+              }
+            },
+            {
+              "type": "InfoMessage",
+              "parameters": {
+                "text": "Store the client secret in protected application or collector configuration. Do not hardcode it in log4j2.xml or include it in logs.",
+                "visible": true,
+                "inline": true
+              }
+            }
+          ]
+        },
+        {
+          "title": "2. Configure application log forwarding",
+          "description": "1. Choose a custom asynchronous Log4j appender that supports Azure Monitor Logs Ingestion, or send logs to an external collector that implements it. No ready-made sender is supplied with this connector; a generic HTTP appender alone does not implement Entra token refresh or schema mapping.\n2. Add the appender dependency to your Mule application's `pom.xml` and configure `src/main/resources/log4j2.xml` using that appender's instructions. Repeat for each application, or use your deployment automation. Follow the guide for your platform: [CloudHub 1.0](https://docs.mulesoft.com/cloudhub/custom-log-appender) or [CloudHub 2.0](https://docs.mulesoft.com/cloudhub-2/ch2-integrate-log-system). Do not use the 1.0 file/appender configuration unchanged on 2.0.\n3. Configure the sender with the tenant ID, client ID, protected client secret, DCE URL, DCR immutable ID and stream name from step 1. It must acquire and refresh an Entra token with scope `https://monitor.azure.com/.default`, then POST a JSON array to `{DCE}/dataCollectionRules/{DCR-immutable-ID}/streams/Custom-MuleSoftCloudhubLogs_CL?api-version=2023-01-01` with `Authorization: Bearer <token>` and `Content-Type: application/json`.\n4. Map records to the DCR fields: `EventTime` (UTC timestamp), `Level`, `Logger`, `Message`, `Thread`, `Exception`, `ApplicationDomainName`, `InstanceId`, `WorkerId`, `Environment`, `Region`, and `ApplicationData` (JSON object). Configure batching, retry/backoff and delivery monitoring in the sender. See [Logs Ingestion API examples](https://learn.microsoft.com/azure/azure-monitor/logs/tutorial-logs-ingestion-code).\n5. Deploy a test application and verify forwarding before rolling out to other applications or disabling existing logging."
+        },
+        {
+          "title": "3. Verify ingestion",
+          "description": "Generate a uniquely identifiable test log and confirm its message and application context in `MuleSoftCloudhubLogs_CL`:\n\n```kusto\nMuleSoftCloudhubLogs_CL\n| where TimeGenerated > ago(1h)\n| project TimeGenerated, ApplicationDomainName, Level, Message\n| take 10\n```\n\nIf the record is missing, inspect sender delivery errors: check the Entra token for 401, DCR permissions for 403, and the stream name and JSON field types for 400. Confirm connectivity to the DCE and token endpoint. Receiving-resource deployment alone does not confirm end-to-end ingestion."
+        }
+      ]
+    }
+  }
+}

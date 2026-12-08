@@ -1,0 +1,75 @@
+{
+  "name": "SnowflakeMaterializedViewV3_CL",
+  "type": "Microsoft.OperationalInsights/workspaces/tables",
+  "apiVersion": "2022-10-01",
+  "tags": {
+    "StreamName": "Custom-SnowflakeMaterializedViewV3_CL",
+    "DataSource": "Snowflake",
+    "Category": "Security"
+  },
+  "properties": {
+    "retentionInDays": 180,
+    "schema": {
+      "name": "SnowflakeMaterializedViewV3_CL",
+      "description": "Snowflake Materialized View Data",
+      "columns": [
+        {
+          "name": "TimeGenerated",
+          "type": "datetime",
+          "isDefaultDisplay": true,
+          "description": "Time the record was ingested into the workspace; set by the data collection rule at ingestion, not the Snowflake event time."
+        },
+        {
+          "name": "StartTime",
+          "type": "string",
+          "description": "Time the materialized view refresh began."
+        },
+        {
+          "name": "EndTime",
+          "type": "string",
+          "description": "Time the materialized view refresh completed."
+        },
+        {
+          "name": "CreditsUsed",
+          "type": "string",
+          "description": "Snowflake credits consumed by the refresh."
+        },
+        {
+          "name": "TableId",
+          "type": "string",
+          "description": "Internal identifier of the materialized view that was refreshed."
+        },
+        {
+          "name": "TableName",
+          "type": "string",
+          "description": "Name of the materialized view that was refreshed."
+        },
+        {
+          "name": "SchemaId",
+          "type": "string",
+          "description": "Internal identifier of the schema containing the materialized view."
+        },
+        {
+          "name": "SchemaName",
+          "type": "string",
+          "description": "Schema containing the materialized view."
+        },
+        {
+          "name": "DatabaseId",
+          "type": "string",
+          "description": "Internal identifier of the database containing the materialized view."
+        },
+        {
+          "name": "DatabaseName",
+          "type": "string",
+          "description": "Database containing the materialized view."
+        },
+        {
+          "name": "SnowflakeAccountIdentifier",
+          "type": "string",
+          "description": "Snowflake account identifier configured for this connection; hard-coded on every record so it can be differentiated."
+        }
+      ]
+    }
+  }
+}

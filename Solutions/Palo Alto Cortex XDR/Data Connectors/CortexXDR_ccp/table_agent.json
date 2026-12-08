@@ -1,0 +1,86 @@
+{
+    "name": "PaloAltoCortexXDR_Audit_Agent_CL",
+    "type": "Microsoft.OperationalInsights/workspaces/tables",
+    "apiVersion": "2022-10-01",
+    "tags": {
+        "StreamName": "Custom-CortexXdrStreamAgent"
+    },
+    "properties": {
+        "schema": {
+            "name": "PaloAltoCortexXDR_Audit_Agent_CL",
+            "description": "Palo Alto Cortex XDR logs",
+            "columns": [
+                {
+                    "name": "TimeGenerated",
+                    "type": "datetime",
+                    "isDefaultDisplay": true
+                },
+                {
+                    "name": "ConnectorName",
+                    "type": "string",
+                    "description": "Connector name"
+                },
+                {
+                    "name": "Timestamp",
+                    "type": "datetime",
+                    "description": "Timestamp"
+                },
+                {
+                    "name": "ReceivedTime",
+                    "type": "datetime",
+                    "description": "Received time"
+                },
+                {
+                    "name": "EndpointId",
+                    "type": "string",
+                    "description": "Endpoint id"
+                },
+                {
+                    "name": "EndpointName",
+                    "type": "string",
+                    "description": "Endpoint name"
+                },
+                {
+                    "name": "Domain",
+                    "type": "string",
+                    "description": "Domain"
+                },
+                {
+                    "name": "TrapsVersion",
+                    "type": "string",
+                    "description": "Traps version"
+                },
+                {
+                    "name": "Category",
+                    "type": "string",
+                    "description": "Category"
+                },
+                {
+                    "name": "AgentType",
+                    "type": "string",
+                    "description": "Agent type"
+                },
+                {
+                    "name": "Subtype",
+                    "type": "string",
+                    "description": "Subtype"
+                },
+                {
+                    "name": "Result",
+                    "type": "string",
+                    "description": "Result"
+                },
+                {
+                    "name": "Reason",
+                    "type": "string",
+                    "description": "Reason"
+                },
+                {
+                    "name": "Description",
+                    "type": "string",
+                    "description": "Description"
+                }
+            ]
+        }
+    }
+}

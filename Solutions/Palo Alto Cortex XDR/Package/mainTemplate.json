@@ -1,0 +1,3522 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "author": "Microsoft",
+    "comments": "Solution template for Palo Alto Cortex XDR"
+  },
+  "parameters": {
+    "location": {
+      "type": "string",
+      "minLength": 1,
+      "defaultValue": "[resourceGroup().location]",
+      "metadata": {
+        "description": "Not used, but needed to pass arm-ttk test `Location-Should-Not-Be-Hardcoded`.  We instead use the `workspace-location` which is derived from the LA workspace"
+      }
+    },
+    "workspace-location": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "[concat('Region to deploy solution resources -- separate from location selection',parameters('location'))]"
+      }
+    },
+    "workspace": {
+      "defaultValue": "",
+      "type": "string",
+      "metadata": {
+        "description": "Workspace name for Log Analytics where Microsoft Sentinel is setup"
+      }
+    },
+    "resourceGroupName": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().name]",
+      "metadata": {
+        "description": "resource group name where Microsoft Sentinel is setup"
+      }
+    },
+    "subscription": {
+      "type": "string",
+      "defaultValue": "[last(split(subscription().id, '/'))]",
+      "metadata": {
+        "description": "subscription id where Microsoft Sentinel is setup"
+      }
+    }
+  },
+  "variables": {
+    "_solutionName": "Palo Alto Cortex XDR",
+    "_solutionVersion": "3.1.0",
+    "solutionId": "azuresentinel.azure-sentinel-solution-cortexccp",
+    "_solutionId": "[variables('solutionId')]",
+    "analyticRuleObject1": {
+      "analyticRuleVersion1": "1.0.0",
+      "_analyticRulecontentId1": "06263265-ff65-43ff-8b15-6ac82325a672",
+      "analyticRuleId1": "[resourceId('Microsoft.SecurityInsights/AlertRuleTemplates', '06263265-ff65-43ff-8b15-6ac82325a672')]",
+      "analyticRuleTemplateSpecName1": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat(parameters('workspace'),'-ar-',uniquestring('06263265-ff65-43ff-8b15-6ac82325a672')))]",
+      "_analyticRulecontentProductId1": "[concat(take(variables('_solutionId'),50),'-','ar','-', uniqueString(concat(variables('_solutionId'),'-','AnalyticsRule','-','06263265-ff65-43ff-8b15-6ac82325a672','-', '1.0.0')))]"
+    },
+    "analyticRuleObject2": {
+      "analyticRuleVersion2": "1.0.0",
+      "_analyticRulecontentId2": "2e638f3d-611f-4281-81b1-1fd4aa240ffb",
+      "analyticRuleId2": "[resourceId('Microsoft.SecurityInsights/AlertRuleTemplates', '2e638f3d-611f-4281-81b1-1fd4aa240ffb')]",
+      "analyticRuleTemplateSpecName2": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat(parameters('workspace'),'-ar-',uniquestring('2e638f3d-611f-4281-81b1-1fd4aa240ffb')))]",
+      "_analyticRulecontentProductId2": "[concat(take(variables('_solutionId'),50),'-','ar','-', uniqueString(concat(variables('_solutionId'),'-','AnalyticsRule','-','2e638f3d-611f-4281-81b1-1fd4aa240ffb','-', '1.0.0')))]"
+    },
+    "analyticRuleObject3": {
+      "analyticRuleVersion3": "1.0.0",
+      "_analyticRulecontentId3": "0d3fbeba-f9c9-40c7-9b71-8afb1816d7b2",
+      "analyticRuleId3": "[resourceId('Microsoft.SecurityInsights/AlertRuleTemplates', '0d3fbeba-f9c9-40c7-9b71-8afb1816d7b2')]",
+      "analyticRuleTemplateSpecName3": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat(parameters('workspace'),'-ar-',uniquestring('0d3fbeba-f9c9-40c7-9b71-8afb1816d7b2')))]",
+      "_analyticRulecontentProductId3": "[concat(take(variables('_solutionId'),50),'-','ar','-', uniqueString(concat(variables('_solutionId'),'-','AnalyticsRule','-','0d3fbeba-f9c9-40c7-9b71-8afb1816d7b2','-', '1.0.0')))]"
+    },
+    "parserObject1": {
+      "_parserName1": "[concat(parameters('workspace'),'/','PaloAltoCortexXDR_Incidents')]",
+      "_parserId1": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), 'PaloAltoCortexXDR_Incidents')]",
+      "parserTemplateSpecName1": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat(parameters('workspace'),'-pr-',uniquestring('PaloAltoCortexXDR_Incidents-Parser')))]",
+      "parserVersion1": "1.0.0",
+      "parserContentId1": "PaloAltoCortexXDR_Incidents-Parser"
+    },
+    "workspaceResourceId": "[resourceId('microsoft.OperationalInsights/Workspaces', parameters('workspace'))]",
+    "dataConnectorCCPVersion": "3.1.0",
+    "_dataConnectorContentIdConnectorDefinition1": "CortexXDRDataConnector",
+    "dataConnectorTemplateNameConnectorDefinition1": "[concat(parameters('workspace'),'-dc-',uniquestring(variables('_dataConnectorContentIdConnectorDefinition1')))]",
+    "_dataConnectorContentIdConnections1": "CortexXDRDataConnectorConnections",
+    "dataConnectorTemplateNameConnections1": "[concat(parameters('workspace'),'-dc-',uniquestring(variables('_dataConnectorContentIdConnections1')))]",
+    "dataCollectionEndpointId1": "[concat('/subscriptions/',parameters('subscription'),'/resourceGroups/',parameters('resourceGroupName'),'/providers/Microsoft.Insights/dataCollectionEndpoints/',parameters('workspace'))]",
+    "blanks": "[replace('b', 'b', '')]",
+    "_solutioncontentProductId": "[concat(take(variables('_solutionId'),50),'-','sl','-', uniqueString(concat(variables('_solutionId'),'-','Solution','-',variables('_solutionId'),'-', variables('_solutionVersion'))))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
+      "name": "[variables('analyticRuleObject1').analyticRuleTemplateSpecName1]",
+      "location": "[parameters('workspace-location')]",
+      "dependsOn": [
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
+      ],
+      "properties": {
+        "description": "PaloAltoCortexXDR_High_AnalyticalRules Analytics Rule with template version 3.1.0",
+        "mainTemplate": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "[variables('analyticRuleObject1').analyticRuleVersion1]",
+          "parameters": {},
+          "variables": {},
+          "resources": [
+            {
+              "type": "Microsoft.SecurityInsights/AlertRuleTemplates",
+              "name": "[variables('analyticRuleObject1')._analyticRulecontentId1]",
+              "apiVersion": "2023-02-01-preview",
+              "kind": "Scheduled",
+              "location": "[parameters('workspace-location')]",
+              "properties": {
+                "description": "A new incident was created in the Cortex XDR portal with a severity \"High\". Click on the events for incident details. ",
+                "displayName": "Cortex XDR Incident - High",
+                "enabled": false,
+                "query": "PaloAltoCortexXDR_Incidents\n| where Severity contains \"high\"\n| where Status !contains \"resolved_auto\"\n// the below line filters for incidents that has at least one user or one host in it. Comment the below line if you want to generated incidents that have 0 user or 0 host as well\n| where HostCount > 0 or UserCount > 0\n| extend Hosts_s = tostring(Hosts), Users_s = tostring(Users)\n| project TimeGenerated, IncidentId, Status, Severity, IncidentSources, Description, XdrUrl, Hosts_s, Users_s, AlertCategories, HostCount, UserCount, AlertCount, CreationTime, ModificationTime\n",
+                "queryFrequency": "PT5M",
+                "queryPeriod": "PT5M",
+                "severity": "High",
+                "suppressionDuration": "PT1H",
+                "suppressionEnabled": false,
+                "triggerOperator": "GreaterThan",
+                "triggerThreshold": 0,
+                "status": "Available",
+                "requiredDataConnectors": [
+                  {
+                    "connectorId": "CortexXDRDataConnector",
+                    "dataTypes": [
+                      "PaloAltoCortexXDR_Incidents_CL"
+                    ]
+                  }
+                ],
+                "entityMappings": [
+                  {
+                    "fieldMappings": [
+                      {
+                        "identifier": "Name",
+                        "columnName": "Users_s"
+                      }
+                    ],
+                    "entityType": "Account"
+                  },
+                  {
+                    "fieldMappings": [
+                      {
+                        "identifier": "Url",
+                        "columnName": "XdrUrl"
+                      }
+                    ],
+                    "entityType": "URL"
+                  },
+                  {
+                    "fieldMappings": [
+                      {
+                        "identifier": "HostName",
+                        "columnName": "Hosts_s"
+                      }
+                    ],
+                    "entityType": "Host"
+                  }
+                ],
+                "eventGroupingSettings": {
+                  "aggregationKind": "SingleAlert"
+                },
+                "incidentConfiguration": {
+                  "createIncident": true,
+                  "groupingConfiguration": {
+                    "enabled": true,
+                    "reopenClosedIncident": false,
+                    "lookbackDuration": "PT5H",
+                    "matchingMethod": "AllEntities"
+                  }
+                }
+              }
+            },
+            {
+              "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+              "apiVersion": "2022-01-01-preview",
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('AnalyticsRule-', last(split(variables('analyticRuleObject1').analyticRuleId1,'/'))))]",
+              "properties": {
+                "description": "Palo Alto Cortex XDR Analytics Rule 1",
+                "parentId": "[variables('analyticRuleObject1').analyticRuleId1]",
+                "contentId": "[variables('analyticRuleObject1')._analyticRulecontentId1]",
+                "kind": "AnalyticsRule",
+                "version": "[variables('analyticRuleObject1').analyticRuleVersion1]",
+                "source": {
+                  "kind": "Solution",
+                  "name": "Palo Alto Cortex XDR",
+                  "sourceId": "[variables('_solutionId')]"
+                },
+                "author": {
+                  "name": "Microsoft"
+                },
+                "support": {
+                  "name": "Microsoft Corporation",
+                  "email": "support@microsoft.com",
+                  "tier": "Microsoft",
+                  "link": "https://support.microsoft.com"
+                }
+              }
+            }
+          ]
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "contentId": "[variables('analyticRuleObject1')._analyticRulecontentId1]",
+        "contentKind": "AnalyticsRule",
+        "displayName": "Cortex XDR Incident - High",
+        "contentProductId": "[variables('analyticRuleObject1')._analyticRulecontentProductId1]",
+        "id": "[variables('analyticRuleObject1')._analyticRulecontentProductId1]",
+        "version": "[variables('analyticRuleObject1').analyticRuleVersion1]"
+      }
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
+      "name": "[variables('analyticRuleObject2').analyticRuleTemplateSpecName2]",
+      "location": "[parameters('workspace-location')]",
+      "dependsOn": [
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
+      ],
+      "properties": {
+        "description": "PaloAltoCortexXDR_Medium_AnalyticalRules Analytics Rule with template version 3.1.0",
+        "mainTemplate": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "[variables('analyticRuleObject2').analyticRuleVersion2]",
+          "parameters": {},
+          "variables": {},
+          "resources": [
+            {
+              "type": "Microsoft.SecurityInsights/AlertRuleTemplates",
+              "name": "[variables('analyticRuleObject2')._analyticRulecontentId2]",
+              "apiVersion": "2023-02-01-preview",
+              "kind": "Scheduled",
+              "location": "[parameters('workspace-location')]",
+              "properties": {
+                "description": "A new incident was created in the Cortex XDR portal with a severity \"Medium\". Click on the events for incident details. ",
+                "displayName": "Cortex XDR Incident - Medium",
+                "enabled": false,
+                "query": "PaloAltoCortexXDR_Incidents\n| where Severity contains \"medium\"\n| where Status !contains \"resolved_auto\"\n// the below line filters for incidents that has at least one user or one host in it. Comment the below line if you want to generated incidents that have 0 user or 0 host as well\n| where HostCount > 0 or UserCount > 0\n| extend Hosts_s = tostring(Hosts), Users_s = tostring(Users)\n| project TimeGenerated, IncidentId, Status, Severity, IncidentSources, Description, XdrUrl, Hosts_s, Users_s, AlertCategories, HostCount, UserCount, AlertCount, CreationTime, ModificationTime\n",
+                "queryFrequency": "PT5M",
+                "queryPeriod": "PT5M",
+                "severity": "Medium",
+                "suppressionDuration": "PT1H",
+                "suppressionEnabled": false,
+                "triggerOperator": "GreaterThan",
+                "triggerThreshold": 0,
+                "status": "Available",
+                "requiredDataConnectors": [
+                  {
+                    "connectorId": "CortexXDRDataConnector",
+                    "dataTypes": [
+                      "PaloAltoCortexXDR_Incidents_CL"
+                    ]
+                  }
+                ],
+                "entityMappings": [
+                  {
+                    "fieldMappings": [
+                      {
+                        "identifier": "Name",
+                        "columnName": "Users_s"
+                      }
+                    ],
+                    "entityType": "Account"
+                  },
+                  {
+                    "fieldMappings": [
+                      {
+                        "identifier": "Url",
+                        "columnName": "XdrUrl"
+                      }
+                    ],
+                    "entityType": "URL"
+                  },
+                  {
+                    "fieldMappings": [
+                      {
+                        "identifier": "HostName",
+                        "columnName": "Hosts_s"
+                      }
+                    ],
+                    "entityType": "Host"
+                  }
+                ],
+                "eventGroupingSettings": {
+                  "aggregationKind": "SingleAlert"
+                },
+                "incidentConfiguration": {
+                  "createIncident": true,
+                  "groupingConfiguration": {
+                    "enabled": true,
+                    "reopenClosedIncident": false,
+                    "lookbackDuration": "PT5H",
+                    "matchingMethod": "AllEntities"
+                  }
+                }
+              }
+            },
+            {
+              "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+              "apiVersion": "2022-01-01-preview",
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('AnalyticsRule-', last(split(variables('analyticRuleObject2').analyticRuleId2,'/'))))]",
+              "properties": {
+                "description": "Palo Alto Cortex XDR Analytics Rule 2",
+                "parentId": "[variables('analyticRuleObject2').analyticRuleId2]",
+                "contentId": "[variables('analyticRuleObject2')._analyticRulecontentId2]",
+                "kind": "AnalyticsRule",
+                "version": "[variables('analyticRuleObject2').analyticRuleVersion2]",
+                "source": {
+                  "kind": "Solution",
+                  "name": "Palo Alto Cortex XDR",
+                  "sourceId": "[variables('_solutionId')]"
+                },
+                "author": {
+                  "name": "Microsoft"
+                },
+                "support": {
+                  "name": "Microsoft Corporation",
+                  "email": "support@microsoft.com",
+                  "tier": "Microsoft",
+                  "link": "https://support.microsoft.com"
+                }
+              }
+            }
+          ]
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "contentId": "[variables('analyticRuleObject2')._analyticRulecontentId2]",
+        "contentKind": "AnalyticsRule",
+        "displayName": "Cortex XDR Incident - Medium",
+        "contentProductId": "[variables('analyticRuleObject2')._analyticRulecontentProductId2]",
+        "id": "[variables('analyticRuleObject2')._analyticRulecontentProductId2]",
+        "version": "[variables('analyticRuleObject2').analyticRuleVersion2]"
+      }
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
+      "name": "[variables('analyticRuleObject3').analyticRuleTemplateSpecName3]",
+      "location": "[parameters('workspace-location')]",
+      "dependsOn": [
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
+      ],
+      "properties": {
+        "description": "PaloAltoCortexXDR_Low_AnalyticalRules Analytics Rule with template version 3.1.0",
+        "mainTemplate": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "[variables('analyticRuleObject3').analyticRuleVersion3]",
+          "parameters": {},
+          "variables": {},
+          "resources": [
+            {
+              "type": "Microsoft.SecurityInsights/AlertRuleTemplates",
+              "name": "[variables('analyticRuleObject3')._analyticRulecontentId3]",
+              "apiVersion": "2023-02-01-preview",
+              "kind": "Scheduled",
+              "location": "[parameters('workspace-location')]",
+              "properties": {
+                "description": "A new incident was created in the Cortex XDR portal with a severity \"Low\". Click on the events for incident details. ",
+                "displayName": "Cortex XDR Incident - Low",
+                "enabled": false,
+                "query": "PaloAltoCortexXDR_Incidents\n| where Severity contains \"low\"\n| where Status !contains \"resolved_auto\"\n// the below line filters for incidents that has at least one user or one host in it. Comment the below line if you want to generated incidents that have 0 user or 0 host as well\n| where HostCount > 0 or UserCount > 0\n| extend Hosts_s = tostring(Hosts), Users_s = tostring(Users)\n| project TimeGenerated, IncidentId, Status, Severity, IncidentSources, Description, XdrUrl, Hosts_s, Users_s, AlertCategories, HostCount, UserCount, AlertCount, CreationTime, ModificationTime\n",
+                "queryFrequency": "PT5M",
+                "queryPeriod": "PT5M",
+                "severity": "Low",
+                "suppressionDuration": "PT1H",
+                "suppressionEnabled": false,
+                "triggerOperator": "GreaterThan",
+                "triggerThreshold": 0,
+                "status": "Available",
+                "requiredDataConnectors": [
+                  {
+                    "connectorId": "CortexXDRDataConnector",
+                    "dataTypes": [
+                      "PaloAltoCortexXDR_Incidents_CL"
+                    ]
+                  }
+                ],
+                "entityMappings": [
+                  {
+                    "fieldMappings": [
+                      {
+                        "identifier": "Name",
+                        "columnName": "Users_s"
+                      }
+                    ],
+                    "entityType": "Account"
+                  },
+                  {
+                    "fieldMappings": [
+                      {
+                        "identifier": "Url",
+                        "columnName": "XdrUrl"
+                      }
+                    ],
+                    "entityType": "URL"
+                  },
+                  {
+                    "fieldMappings": [
+                      {
+                        "identifier": "HostName",
+                        "columnName": "Hosts_s"
+                      }
+                    ],
+                    "entityType": "Host"
+                  }
+                ],
+                "eventGroupingSettings": {
+                  "aggregationKind": "SingleAlert"
+                },
+                "incidentConfiguration": {
+                  "createIncident": true,
+                  "groupingConfiguration": {
+                    "enabled": true,
+                    "reopenClosedIncident": false,
+                    "lookbackDuration": "PT5H",
+                    "matchingMethod": "AllEntities"
+                  }
+                }
+              }
+            },
+            {
+              "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+              "apiVersion": "2022-01-01-preview",
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('AnalyticsRule-', last(split(variables('analyticRuleObject3').analyticRuleId3,'/'))))]",
+              "properties": {
+                "description": "Palo Alto Cortex XDR Analytics Rule 3",
+                "parentId": "[variables('analyticRuleObject3').analyticRuleId3]",
+                "contentId": "[variables('analyticRuleObject3')._analyticRulecontentId3]",
+                "kind": "AnalyticsRule",
+                "version": "[variables('analyticRuleObject3').analyticRuleVersion3]",
+                "source": {
+                  "kind": "Solution",
+                  "name": "Palo Alto Cortex XDR",
+                  "sourceId": "[variables('_solutionId')]"
+                },
+                "author": {
+                  "name": "Microsoft"
+                },
+                "support": {
+                  "name": "Microsoft Corporation",
+                  "email": "support@microsoft.com",
+                  "tier": "Microsoft",
+                  "link": "https://support.microsoft.com"
+                }
+              }
+            }
+          ]
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "contentId": "[variables('analyticRuleObject3')._analyticRulecontentId3]",
+        "contentKind": "AnalyticsRule",
+        "displayName": "Cortex XDR Incident - Low",
+        "contentProductId": "[variables('analyticRuleObject3')._analyticRulecontentProductId3]",
+        "id": "[variables('analyticRuleObject3')._analyticRulecontentProductId3]",
+        "version": "[variables('analyticRuleObject3').analyticRuleVersion3]"
+      }
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
+      "name": "[variables('parserObject1').parserTemplateSpecName1]",
+      "location": "[parameters('workspace-location')]",
+      "dependsOn": [
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
+      ],
+      "properties": {
+        "description": "PaloAltoCortexXDR Data Parser with template version 3.1.0",
+        "mainTemplate": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "[variables('parserObject1').parserVersion1]",
+          "parameters": {},
+          "variables": {},
+          "resources": [
+            {
+              "name": "[variables('parserObject1')._parserName1]",
+              "apiVersion": "2025-07-01",
+              "type": "Microsoft.OperationalInsights/workspaces/savedSearches",
+              "location": "[parameters('workspace-location')]",
+              "properties": {
+                "eTag": "*",
+                "displayName": "Parser for Palo Alto Cortex XDR Incidents",
+                "category": "Microsoft Sentinel Parser",
+                "functionAlias": "PaloAltoCortexXDR_Incidents",
+                "query": "let CcpIncidents = view () {\n    PaloAltoCortexXDR_Incidents_CL\n    | extend\n        TimeGenerated              = column_ifexists(\"TimeGenerated\", datetime(null)),\n        IncidentId                 = tostring(column_ifexists(\"IncidentId\", \"\")),\n        IncidentName               = tostring(column_ifexists(\"IncidentName\", \"\")),\n        CreationTime               = todatetime(column_ifexists(\"CreationTime\", datetime(null))),\n        ModificationTime           = todatetime(column_ifexists(\"ModificationTime\", datetime(null))),\n        DetectionTime              = todatetime(column_ifexists(\"DetectionTime\", datetime(null))),\n        Status                     = tostring(column_ifexists(\"Status\", \"\")),\n        Severity                   = tostring(column_ifexists(\"Severity\", \"\")),\n        Description                = tostring(column_ifexists(\"Description\", \"\")),\n        AlertCount                 = toint(column_ifexists(\"AlertCount\", int(null))),\n        LowSeverityAlertCount      = toint(column_ifexists(\"LowSeverityAlertCount\", int(null))),\n        MedSeverityAlertCount      = toint(column_ifexists(\"MedSeverityAlertCount\", int(null))),\n        HighSeverityAlertCount     = toint(column_ifexists(\"HighSeverityAlertCount\", int(null))),\n        CriticalSeverityAlertCount = toint(column_ifexists(\"CriticalSeverityAlertCount\", int(null))),\n        UserCount                  = toint(column_ifexists(\"UserCount\", int(null))),\n        HostCount                  = toint(column_ifexists(\"HostCount\", int(null))),\n        ResolveComment             = tostring(column_ifexists(\"ResolveComment\", \"\")),\n        ResolvedTimestamp          = todatetime(column_ifexists(\"ResolvedTimestamp\", datetime(null))),\n        XdrUrl                     = tostring(column_ifexists(\"XdrUrl\", \"\")),\n        Starred                    = tobool(column_ifexists(\"Starred\", bool(null))),\n        Hosts                      = todynamic(column_ifexists(\"Hosts\", dynamic(null))),\n        Users                      = todynamic(column_ifexists(\"Users\", dynamic(null))),\n        IncidentSources            = todynamic(column_ifexists(\"IncidentSources\", dynamic(null))),\n        WildfireHits               = toint(column_ifexists(\"WildfireHits\", int(null))),\n        AlertsGroupingStatus       = tostring(column_ifexists(\"AlertsGroupingStatus\", \"\")),\n        AlertCategories            = todynamic(column_ifexists(\"AlertCategories\", dynamic(null))),\n        OriginalTags               = todynamic(column_ifexists(\"OriginalTags\", dynamic(null))),\n        Tags                       = todynamic(column_ifexists(\"Tags\", dynamic(null)))\n    | project\n        TimeGenerated, IncidentId, IncidentName, CreationTime, ModificationTime, DetectionTime,\n        Status, Severity, Description, AlertCount, LowSeverityAlertCount, MedSeverityAlertCount,\n        HighSeverityAlertCount, CriticalSeverityAlertCount, UserCount, HostCount, ResolveComment,\n        ResolvedTimestamp, XdrUrl, Starred, Hosts, Users, IncidentSources, WildfireHits,\n        AlertsGroupingStatus, AlertCategories, OriginalTags, Tags\n};\nlet LegacyIncidents = view () {\n    CortexXDR_Incidents_CL\n    | project\n        TimeGenerated,\n        IncidentId = tostring(column_ifexists(\"incident_id_s\", \"\")),\n        IncidentName = \"\",\n        CreationTime = unixtime_milliseconds_todatetime(tolong(column_ifexists(\"creation_time_d\", real(null)))),\n        ModificationTime = unixtime_milliseconds_todatetime(tolong(column_ifexists(\"modification_time_d\", real(null)))),\n        DetectionTime = datetime(null),\n        Status = tostring(column_ifexists(\"status_s\", \"\")),\n        Severity = tostring(column_ifexists(\"severity_s\", \"\")),\n        Description = tostring(column_ifexists(\"description_s\", \"\")),\n        AlertCount = toint(column_ifexists(\"alert_count_d\", real(null))),\n        LowSeverityAlertCount = toint(column_ifexists(\"low_severity_alert_count_d\", real(null))),\n        MedSeverityAlertCount = toint(column_ifexists(\"med_severity_alert_count_d\", real(null))),\n        HighSeverityAlertCount = toint(column_ifexists(\"high_severity_alert_count_d\", real(null))),\n        CriticalSeverityAlertCount = toint(column_ifexists(\"critical_severity_alert_count_d\", real(null))),\n        UserCount = toint(column_ifexists(\"user_count_d\", real(null))),\n        HostCount = toint(column_ifexists(\"host_count_d\", real(null))),\n        ResolveComment = tostring(column_ifexists(\"resolve_comment_s\", \"\")),\n        ResolvedTimestamp = unixtime_milliseconds_todatetime(tolong(column_ifexists(\"resolved_timestamp_d\", real(null)))),\n        XdrUrl = tostring(column_ifexists(\"xdr_url_s\", \"\")),\n        Starred = tobool(column_ifexists(\"starred_b\", false)),\n        Hosts = todynamic(column_ifexists(\"hosts_s\", \"\")),\n        Users = todynamic(column_ifexists(\"users_s\", \"\")),\n        IncidentSources = todynamic(column_ifexists(\"incident_sources_s\", \"\")),\n        WildfireHits = toint(column_ifexists(\"wildfire_hits_d\", real(null))),\n        AlertsGroupingStatus = tostring(column_ifexists(\"alerts_grouping_status_s\", \"\")),\n        AlertCategories = todynamic(column_ifexists(\"alert_categories_s\", \"\")),\n        OriginalTags = todynamic(column_ifexists(\"original_tags_s\", \"\")),\n        Tags = todynamic(column_ifexists(\"tags_s\", \"\"))\n};\nlet EmptyIncidents =\n    datatable(\n        TimeGenerated: datetime,\n        IncidentId: string,\n        IncidentName: string,\n        CreationTime: datetime,\n        ModificationTime: datetime,\n        DetectionTime: datetime,\n        Status: string,\n        Severity: string,\n        Description: string,\n        AlertCount: int,\n        LowSeverityAlertCount: int,\n        MedSeverityAlertCount: int,\n        HighSeverityAlertCount: int,\n        CriticalSeverityAlertCount: int,\n        UserCount: int,\n        HostCount: int,\n        ResolveComment: string,\n        ResolvedTimestamp: datetime,\n        XdrUrl: string,\n        Starred: bool,\n        Hosts: dynamic,\n        Users: dynamic,\n        IncidentSources: dynamic,\n        WildfireHits: int,\n        AlertsGroupingStatus: string,\n        AlertCategories: dynamic,\n        OriginalTags: dynamic,\n        Tags: dynamic\n    )[];\nunion isfuzzy=true EmptyIncidents, CcpIncidents, LegacyIncidents\n",
+                "functionParameters": "",
+                "version": 2,
+                "tags": [
+                  {
+                    "name": "description",
+                    "value": ""
+                  }
+                ]
+              }
+            },
+            {
+              "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+              "apiVersion": "2022-01-01-preview",
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('Parser-', last(split(variables('parserObject1')._parserId1,'/'))))]",
+              "dependsOn": [
+                "[variables('parserObject1')._parserId1]"
+              ],
+              "properties": {
+                "parentId": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), 'PaloAltoCortexXDR_Incidents')]",
+                "contentId": "[variables('parserObject1').parserContentId1]",
+                "kind": "Parser",
+                "version": "[variables('parserObject1').parserVersion1]",
+                "source": {
+                  "name": "Palo Alto Cortex XDR",
+                  "kind": "Solution",
+                  "sourceId": "[variables('_solutionId')]"
+                },
+                "author": {
+                  "name": "Microsoft"
+                },
+                "support": {
+                  "name": "Microsoft Corporation",
+                  "email": "support@microsoft.com",
+                  "tier": "Microsoft",
+                  "link": "https://support.microsoft.com"
+                }
+              }
+            }
+          ]
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "contentId": "[variables('parserObject1').parserContentId1]",
+        "contentKind": "Parser",
+        "displayName": "Parser for Palo Alto Cortex XDR Incidents",
+        "contentProductId": "[concat(take(variables('_solutionId'),50),'-','pr','-', uniqueString(concat(variables('_solutionId'),'-','Parser','-',variables('parserObject1').parserContentId1,'-', '1.0.0')))]",
+        "id": "[concat(take(variables('_solutionId'),50),'-','pr','-', uniqueString(concat(variables('_solutionId'),'-','Parser','-',variables('parserObject1').parserContentId1,'-', '1.0.0')))]",
+        "version": "[variables('parserObject1').parserVersion1]"
+      }
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/savedSearches",
+      "apiVersion": "2025-07-01",
+      "name": "[variables('parserObject1')._parserName1]",
+      "location": "[parameters('workspace-location')]",
+      "properties": {
+        "eTag": "*",
+        "displayName": "Parser for Palo Alto Cortex XDR Incidents",
+        "category": "Microsoft Sentinel Parser",
+        "functionAlias": "PaloAltoCortexXDR_Incidents",
+        "query": "let CcpIncidents = view () {\n    PaloAltoCortexXDR_Incidents_CL\n    | extend\n        TimeGenerated              = column_ifexists(\"TimeGenerated\", datetime(null)),\n        IncidentId                 = tostring(column_ifexists(\"IncidentId\", \"\")),\n        IncidentName               = tostring(column_ifexists(\"IncidentName\", \"\")),\n        CreationTime               = todatetime(column_ifexists(\"CreationTime\", datetime(null))),\n        ModificationTime           = todatetime(column_ifexists(\"ModificationTime\", datetime(null))),\n        DetectionTime              = todatetime(column_ifexists(\"DetectionTime\", datetime(null))),\n        Status                     = tostring(column_ifexists(\"Status\", \"\")),\n        Severity                   = tostring(column_ifexists(\"Severity\", \"\")),\n        Description                = tostring(column_ifexists(\"Description\", \"\")),\n        AlertCount                 = toint(column_ifexists(\"AlertCount\", int(null))),\n        LowSeverityAlertCount      = toint(column_ifexists(\"LowSeverityAlertCount\", int(null))),\n        MedSeverityAlertCount      = toint(column_ifexists(\"MedSeverityAlertCount\", int(null))),\n        HighSeverityAlertCount     = toint(column_ifexists(\"HighSeverityAlertCount\", int(null))),\n        CriticalSeverityAlertCount = toint(column_ifexists(\"CriticalSeverityAlertCount\", int(null))),\n        UserCount                  = toint(column_ifexists(\"UserCount\", int(null))),\n        HostCount                  = toint(column_ifexists(\"HostCount\", int(null))),\n        ResolveComment             = tostring(column_ifexists(\"ResolveComment\", \"\")),\n        ResolvedTimestamp          = todatetime(column_ifexists(\"ResolvedTimestamp\", datetime(null))),\n        XdrUrl                     = tostring(column_ifexists(\"XdrUrl\", \"\")),\n        Starred                    = tobool(column_ifexists(\"Starred\", bool(null))),\n        Hosts                      = todynamic(column_ifexists(\"Hosts\", dynamic(null))),\n        Users                      = todynamic(column_ifexists(\"Users\", dynamic(null))),\n        IncidentSources            = todynamic(column_ifexists(\"IncidentSources\", dynamic(null))),\n        WildfireHits               = toint(column_ifexists(\"WildfireHits\", int(null))),\n        AlertsGroupingStatus       = tostring(column_ifexists(\"AlertsGroupingStatus\", \"\")),\n        AlertCategories            = todynamic(column_ifexists(\"AlertCategories\", dynamic(null))),\n        OriginalTags               = todynamic(column_ifexists(\"OriginalTags\", dynamic(null))),\n        Tags                       = todynamic(column_ifexists(\"Tags\", dynamic(null)))\n    | project\n        TimeGenerated, IncidentId, IncidentName, CreationTime, ModificationTime, DetectionTime,\n        Status, Severity, Description, AlertCount, LowSeverityAlertCount, MedSeverityAlertCount,\n        HighSeverityAlertCount, CriticalSeverityAlertCount, UserCount, HostCount, ResolveComment,\n        ResolvedTimestamp, XdrUrl, Starred, Hosts, Users, IncidentSources, WildfireHits,\n        AlertsGroupingStatus, AlertCategories, OriginalTags, Tags\n};\nlet LegacyIncidents = view () {\n    CortexXDR_Incidents_CL\n    | project\n        TimeGenerated,\n        IncidentId = tostring(column_ifexists(\"incident_id_s\", \"\")),\n        IncidentName = \"\",\n        CreationTime = unixtime_milliseconds_todatetime(tolong(column_ifexists(\"creation_time_d\", real(null)))),\n        ModificationTime = unixtime_milliseconds_todatetime(tolong(column_ifexists(\"modification_time_d\", real(null)))),\n        DetectionTime = datetime(null),\n        Status = tostring(column_ifexists(\"status_s\", \"\")),\n        Severity = tostring(column_ifexists(\"severity_s\", \"\")),\n        Description = tostring(column_ifexists(\"description_s\", \"\")),\n        AlertCount = toint(column_ifexists(\"alert_count_d\", real(null))),\n        LowSeverityAlertCount = toint(column_ifexists(\"low_severity_alert_count_d\", real(null))),\n        MedSeverityAlertCount = toint(column_ifexists(\"med_severity_alert_count_d\", real(null))),\n        HighSeverityAlertCount = toint(column_ifexists(\"high_severity_alert_count_d\", real(null))),\n        CriticalSeverityAlertCount = toint(column_ifexists(\"critical_severity_alert_count_d\", real(null))),\n        UserCount = toint(column_ifexists(\"user_count_d\", real(null))),\n        HostCount = toint(column_ifexists(\"host_count_d\", real(null))),\n        ResolveComment = tostring(column_ifexists(\"resolve_comment_s\", \"\")),\n        ResolvedTimestamp = unixtime_milliseconds_todatetime(tolong(column_ifexists(\"resolved_timestamp_d\", real(null)))),\n        XdrUrl = tostring(column_ifexists(\"xdr_url_s\", \"\")),\n        Starred = tobool(column_ifexists(\"starred_b\", false)),\n        Hosts = todynamic(column_ifexists(\"hosts_s\", \"\")),\n        Users = todynamic(column_ifexists(\"users_s\", \"\")),\n        IncidentSources = todynamic(column_ifexists(\"incident_sources_s\", \"\")),\n        WildfireHits = toint(column_ifexists(\"wildfire_hits_d\", real(null))),\n        AlertsGroupingStatus = tostring(column_ifexists(\"alerts_grouping_status_s\", \"\")),\n        AlertCategories = todynamic(column_ifexists(\"alert_categories_s\", \"\")),\n        OriginalTags = todynamic(column_ifexists(\"original_tags_s\", \"\")),\n        Tags = todynamic(column_ifexists(\"tags_s\", \"\"))\n};\nlet EmptyIncidents =\n    datatable(\n        TimeGenerated: datetime,\n        IncidentId: string,\n        IncidentName: string,\n        CreationTime: datetime,\n        ModificationTime: datetime,\n        DetectionTime: datetime,\n        Status: string,\n        Severity: string,\n        Description: string,\n        AlertCount: int,\n        LowSeverityAlertCount: int,\n        MedSeverityAlertCount: int,\n        HighSeverityAlertCount: int,\n        CriticalSeverityAlertCount: int,\n        UserCount: int,\n        HostCount: int,\n        ResolveComment: string,\n        ResolvedTimestamp: datetime,\n        XdrUrl: string,\n        Starred: bool,\n        Hosts: dynamic,\n        Users: dynamic,\n        IncidentSources: dynamic,\n        WildfireHits: int,\n        AlertsGroupingStatus: string,\n        AlertCategories: dynamic,\n        OriginalTags: dynamic,\n        Tags: dynamic\n    )[];\nunion isfuzzy=true EmptyIncidents, CcpIncidents, LegacyIncidents\n",
+        "functionParameters": "",
+        "version": 2,
+        "tags": [
+          {
+            "name": "description",
+            "value": ""
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+      "apiVersion": "2022-01-01-preview",
+      "location": "[parameters('workspace-location')]",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('Parser-', last(split(variables('parserObject1')._parserId1,'/'))))]",
+      "dependsOn": [
+        "[variables('parserObject1')._parserId1]"
+      ],
+      "properties": {
+        "parentId": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), 'PaloAltoCortexXDR_Incidents')]",
+        "contentId": "[variables('parserObject1').parserContentId1]",
+        "kind": "Parser",
+        "version": "[variables('parserObject1').parserVersion1]",
+        "source": {
+          "kind": "Solution",
+          "name": "Palo Alto Cortex XDR",
+          "sourceId": "[variables('_solutionId')]"
+        },
+        "author": {
+          "name": "Microsoft"
+        },
+        "support": {
+          "name": "Microsoft Corporation",
+          "email": "support@microsoft.com",
+          "tier": "Microsoft",
+          "link": "https://support.microsoft.com"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/', variables('dataConnectorTemplateNameConnectorDefinition1'), variables('dataConnectorCCPVersion'))]",
+      "location": "[parameters('workspace-location')]",
+      "dependsOn": [
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
+      ],
+      "properties": {
+        "contentId": "[variables('_dataConnectorContentIdConnectorDefinition1')]",
+        "displayName": "Palo Alto Cortex XDR (via Codeless Connector Framework)",
+        "contentKind": "DataConnector",
+        "mainTemplate": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "[variables('dataConnectorCCPVersion')]",
+          "parameters": {},
+          "variables": {},
+          "resources": [
+            {
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',variables('_dataConnectorContentIdConnectorDefinition1'))]",
+              "apiVersion": "2022-09-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectorDefinitions",
+              "location": "[parameters('workspace-location')]",
+              "kind": "Customizable",
+              "properties": {
+                "connectorUiConfig": {
+                  "id": "CortexXDRDataConnector",
+                  "title": "Palo Alto Cortex XDR (via Codeless Connector Framework)",
+                  "publisher": "Microsoft",
+                  "descriptionMarkdown": "Ingests Palo Alto Cortex XDR incidents, alerts, endpoint inventory, agent audit and management audit logs. Endpoint inventory is enriched with Get Endpoint details, including Last Origin IP.",
+                  "graphQueries": [
+                    {
+                      "metricName": "Total incident logs received",
+                      "legend": "Palo Alto Cortex XDR incident Logs",
+                      "baseQuery": "PaloAltoCortexXDR_Incidents_CL"
+                    },
+                    {
+                      "metricName": "Total Endpoint logs received",
+                      "legend": "Palo Alto Cortex XDR endpoint Logs",
+                      "baseQuery": "PaloAltoCortexXDR_Endpoints_CL"
+                    },
+                    {
+                      "metricName": "Total Audit Management logs received",
+                      "legend": "Palo Alto Cortex XDR Audit Management Logs",
+                      "baseQuery": "PaloAltoCortexXDR_Audit_Management_CL"
+                    },
+                    {
+                      "metricName": "Total Agent Audit logs received",
+                      "legend": "Palo Alto Cortex XDR Agent Audit Logs",
+                      "baseQuery": "PaloAltoCortexXDR_Audit_Agent_CL"
+                    },
+                    {
+                      "metricName": "Total Alert logs received",
+                      "legend": "Palo Alto Cortex XDR Alert Logs",
+                      "baseQuery": "PaloAltoCortexXDR_Alerts_CL"
+                    }
+                  ],
+                  "sampleQueries": [
+                    {
+                      "description": "Get Sample of Cortex XDR incident logs",
+                      "query": "PaloAltoCortexXDR_Incidents_CL| take 10"
+                    },
+                    {
+                      "description": "Get Sample of Cortex XDR endpoint logs",
+                      "query": "PaloAltoCortexXDR_Endpoints_CL| take 10"
+                    },
+                    {
+                      "description": "Get Sample of Cortex XDR alert logs",
+                      "query": "PaloAltoCortexXDR_Alerts_CL| take 10"
+                    },
+                    {
+                      "description": "Get Sample of Cortex XDR Audit Management logs",
+                      "query": "PaloAltoCortexXDR_Audit_Management_CL| take 10"
+                    },
+                    {
+                      "description": "Get Sample of Cortex XDR Agent Audit logs",
+                      "query": "PaloAltoCortexXDR_Audit_Agent_CL| take 10"
+                    }
+                  ],
+                  "dataTypes": [
+                    {
+                      "name": "PaloAltoCortexXDR_Incidents_CL",
+                      "lastDataReceivedQuery": "PaloAltoCortexXDR_Incidents_CL\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+                    },
+                    {
+                      "name": "PaloAltoCortexXDR_Endpoints_CL",
+                      "lastDataReceivedQuery": "PaloAltoCortexXDR_Endpoints_CL\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+                    },
+                    {
+                      "name": "PaloAltoCortexXDR_Alerts_CL",
+                      "lastDataReceivedQuery": "PaloAltoCortexXDR_Alerts_CL\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+                    },
+                    {
+                      "name": "PaloAltoCortexXDR_Audit_Management_CL",
+                      "lastDataReceivedQuery": "PaloAltoCortexXDR_Audit_Management_CL\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+                    },
+                    {
+                      "name": "PaloAltoCortexXDR_Audit_Agent_CL",
+                      "lastDataReceivedQuery": "PaloAltoCortexXDR_Audit_Agent_CL\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+                    }
+                  ],
+                  "connectivityCriteria": [
+                    {
+                      "type": "HasDataConnectors"
+                    }
+                  ],
+                  "availability": {
+                    "isPreview": false,
+                    "status": 1
+                  },
+                  "permissions": {
+                    "resourceProvider": [
+                      {
+                        "provider": "Microsoft.OperationalInsights/workspaces",
+                        "permissionsDisplayText": "Read and Write permissions are required.",
+                        "providerDisplayName": "Workspace",
+                        "scope": "Workspace",
+                        "requiredPermissions": {
+                          "write": true,
+                          "read": true,
+                          "delete": true,
+                          "action": false
+                        }
+                      }
+                    ]
+                  },
+                  "instructionSteps": [
+                    {
+                      "title": "Configuration steps for the Palo Alto Cortex XDR API",
+                      "description": "Follow the instructions below to obtain your API URL and API Token.",
+                      "instructions": [
+                        {
+                          "type": "Markdown",
+                          "parameters": {
+                            "content": "For more information, see the [Cortex XDR API guide](https://cortex-docs.paloaltonetworks.com/xdr-3-api/get-started-with-cortex-xdr-apis)."
+                          }
+                        },
+                        {
+                          "type": "Markdown",
+                          "parameters": {
+                            "content": "#### 1. Retrieve API URL\nLog in to your Cortex XDR console. Navigate to **Settings > Configurations > Integrations > API Keys** and select **Copy API URL**."
+                          }
+                        },
+                        {
+                          "type": "Markdown",
+                          "parameters": {
+                            "content": "#### 2. Retrieve API Token\nOn the **API Keys** page, select **New Key**, choose **Standard**, and select **Generate**. Copy the API Token and its API Key ID. Give the key read access to incidents, alerts, endpoints and audits.\n\n**Standard keys only:** Advanced keys are not supported."
+                          }
+                        },
+                        {
+                          "type": "DataConnectorsGrid",
+                          "parameters": {
+                            "mapping": [
+                              {
+                                "columnName": "Connection Name",
+                                "columnValue": "properties.addOnAttributes.friendlyName"
+                              },
+                              {
+                                "columnName": "Feed",
+                                "columnValue": "properties.dataType"
+                              },
+                              {
+                                "columnName": "API Endpoint",
+                                "columnValue": "properties.request.apiEndpoint"
+                              }
+                            ],
+                            "menuItems": [
+                              "DeleteConnector"
+                            ]
+                          }
+                        },
+                        {
+                          "type": "ContextPane",
+                          "parameters": {
+                            "isPrimary": true,
+                            "label": "Add connection",
+                            "title": "Add Cortex XDR connection",
+                            "contextPaneType": "DataConnectorsContextPane",
+                            "instructionSteps": [
+                              {
+                                "title": "Connection settings",
+                                "description": "Provide the connection parameters for this data source.",
+                                "instructions": [
+                                  {
+                                    "type": "Textbox",
+                                    "parameters": {
+                                      "label": "Connection Name",
+                                      "placeholder": "Unique name for this Cortex XDR connection",
+                                      "type": "text",
+                                      "name": "friendlyName",
+                                      "validations": {
+                                        "required": true
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "Textbox",
+                                    "parameters": {
+                                      "label": "Base API URL",
+                                      "placeholder": "API URL copied from the Cortex XDR console",
+                                      "type": "text",
+                                      "name": "apiUrl",
+                                      "validations": {
+                                        "required": true
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "Textbox",
+                                    "parameters": {
+                                      "label": "API Key ID",
+                                      "placeholder": "API ID",
+                                      "type": "text",
+                                      "name": "apiId",
+                                      "validations": {
+                                        "required": true
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "Textbox",
+                                    "parameters": {
+                                      "label": "API Token",
+                                      "placeholder": "API Token",
+                                      "type": "password",
+                                      "name": "apiToken",
+                                      "validations": {
+                                        "required": true
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "isConnectivityCriteriasMatchSome": false
+                }
+              }
+            },
+            {
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', variables('_dataConnectorContentIdConnectorDefinition1')))]",
+              "apiVersion": "2022-01-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+              "properties": {
+                "parentId": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectorDefinitions', variables('_dataConnectorContentIdConnectorDefinition1'))]",
+                "contentId": "[variables('_dataConnectorContentIdConnectorDefinition1')]",
+                "kind": "DataConnector",
+                "version": "[variables('dataConnectorCCPVersion')]",
+                "source": {
+                  "sourceId": "[variables('_solutionId')]",
+                  "name": "[variables('_solutionName')]",
+                  "kind": "Solution"
+                },
+                "author": {
+                  "name": "Microsoft"
+                },
+                "support": {
+                  "name": "Microsoft Corporation",
+                  "email": "support@microsoft.com",
+                  "tier": "Microsoft",
+                  "link": "https://support.microsoft.com"
+                },
+                "dependencies": {
+                  "criteria": [
+                    {
+                      "version": "[variables('dataConnectorCCPVersion')]",
+                      "contentId": "[variables('_dataConnectorContentIdConnections1')]",
+                      "kind": "ResourcesDataConnector"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "CortexXdrDCR",
+              "apiVersion": "2022-06-01",
+              "type": "Microsoft.Insights/dataCollectionRules",
+              "location": "[parameters('workspace-location')]",
+              "kind": "[variables('blanks')]",
+              "properties": {
+                "dataCollectionEndpointId": "[variables('dataCollectionEndpointId1')]",
+                "streamDeclarations": {
+                  "Custom-CortexXdrStreamIncidents": {
+                    "columns": [
+                      {
+                        "name": "friendlyName",
+                        "type": "string"
+                      },
+                      {
+                        "name": "incident_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "incident_name",
+                        "type": "string"
+                      },
+                      {
+                        "name": "creation_time",
+                        "type": "long"
+                      },
+                      {
+                        "name": "modification_time",
+                        "type": "long"
+                      },
+                      {
+                        "name": "detection_time",
+                        "type": "long"
+                      },
+                      {
+                        "name": "status",
+                        "type": "string"
+                      },
+                      {
+                        "name": "severity",
+                        "type": "string"
+                      },
+                      {
+                        "name": "description",
+                        "type": "string"
+                      },
+                      {
+                        "name": "assigned_user_mail",
+                        "type": "string"
+                      },
+                      {
+                        "name": "assigned_user_pretty_name",
+                        "type": "string"
+                      },
+                      {
+                        "name": "alert_count",
+                        "type": "int"
+                      },
+                      {
+                        "name": "low_severity_alert_count",
+                        "type": "int"
+                      },
+                      {
+                        "name": "med_severity_alert_count",
+                        "type": "int"
+                      },
+                      {
+                        "name": "high_severity_alert_count",
+                        "type": "int"
+                      },
+                      {
+                        "name": "critical_severity_alert_count",
+                        "type": "int"
+                      },
+                      {
+                        "name": "user_count",
+                        "type": "int"
+                      },
+                      {
+                        "name": "host_count",
+                        "type": "int"
+                      },
+                      {
+                        "name": "notes",
+                        "type": "string"
+                      },
+                      {
+                        "name": "resolve_comment",
+                        "type": "string"
+                      },
+                      {
+                        "name": "resolved_timestamp",
+                        "type": "long"
+                      },
+                      {
+                        "name": "manual_severity",
+                        "type": "string"
+                      },
+                      {
+                        "name": "manual_description",
+                        "type": "string"
+                      },
+                      {
+                        "name": "xdr_url",
+                        "type": "string"
+                      },
+                      {
+                        "name": "starred",
+                        "type": "boolean"
+                      },
+                      {
+                        "name": "hosts",
+                        "type": "dynamic"
+                      },
+                      {
+                        "name": "users",
+                        "type": "dynamic"
+                      },
+                      {
+                        "name": "incident_sources",
+                        "type": "dynamic"
+                      },
+                      {
+                        "name": "rule_based_score",
+                        "type": "int"
+                      },
+                      {
+                        "name": "manual_score",
+                        "type": "int"
+                      },
+                      {
+                        "name": "wildfire_hits",
+                        "type": "int"
+                      },
+                      {
+                        "name": "alerts_grouping_status",
+                        "type": "string"
+                      },
+                      {
+                        "name": "mitre_tactics_ids_and_names",
+                        "type": "dynamic"
+                      },
+                      {
+                        "name": "mitre_techniques_ids_and_names",
+                        "type": "dynamic"
+                      },
+                      {
+                        "name": "alert_categories",
+                        "type": "dynamic"
+                      },
+                      {
+                        "name": "original_tags",
+                        "type": "dynamic"
+                      },
+                      {
+                        "name": "tags",
+                        "type": "dynamic"
+                      }
+                    ]
+                  },
+                  "Custom-CortexXdrStreamManagement": {
+                    "columns": [
+                      {
+                        "name": "friendlyName",
+                        "type": "string"
+                      },
+                      {
+                        "name": "AUDIT_ID",
+                        "type": "int"
+                      },
+                      {
+                        "name": "AUDIT_OWNER_NAME",
+                        "type": "string"
+                      },
+                      {
+                        "name": "AUDIT_OWNER_EMAIL",
+                        "type": "string"
+                      },
+                      {
+                        "name": "AUDIT_ASSET_JSON",
+                        "type": "string"
+                      },
+                      {
+                        "name": "AUDIT_ASSET_NAMES",
+                        "type": "string"
+                      },
+                      {
+                        "name": "AUDIT_HOSTNAME",
+                        "type": "string"
+                      },
+                      {
+                        "name": "AUDIT_RESULT",
+                        "type": "string"
+                      },
+                      {
+                        "name": "AUDIT_REASON",
+                        "type": "string"
+                      },
+                      {
+                        "name": "AUDIT_DESCRIPTION",
+                        "type": "string"
+                      },
+                      {
+                        "name": "AUDIT_ENTITY",
+                        "type": "string"
+                      },
+                      {
+                        "name": "AUDIT_ENTITY_SUBTYPE",
+                        "type": "string"
+                      },
+                      {
+                        "name": "AUDIT_SESSION_ID",
+                        "type": "int"
+                      },
+                      {
+                        "name": "AUDIT_CASE_ID",
+                        "type": "int"
+                      },
+                      {
+                        "name": "AUDIT_INSERT_TIME",
+                        "type": "long"
+                      },
+                      {
+                        "name": "AUDIT_SEVERITY",
+                        "type": "string"
+                      },
+                      {
+                        "name": "AUDIT_SOURCE_IP",
+                        "type": "string"
+                      },
+                      {
+                        "name": "AUDIT_USER_AGENT",
+                        "type": "string"
+                      },
+                      {
+                        "name": "AUDIT_USER_ROLES",
+                        "type": "dynamic"
+                      }
+                    ]
+                  },
+                  "Custom-CortexXdrStreamAgent": {
+                    "columns": [
+                      {
+                        "name": "friendlyName",
+                        "type": "string"
+                      },
+                      {
+                        "name": "TIMESTAMP",
+                        "type": "long"
+                      },
+                      {
+                        "name": "RECEIVEDTIME",
+                        "type": "long"
+                      },
+                      {
+                        "name": "ENDPOINTID",
+                        "type": "string"
+                      },
+                      {
+                        "name": "ENDPOINTNAME",
+                        "type": "string"
+                      },
+                      {
+                        "name": "DOMAIN",
+                        "type": "string"
+                      },
+                      {
+                        "name": "TRAPSVERSION",
+                        "type": "string"
+                      },
+                      {
+                        "name": "CATEGORY",
+                        "type": "string"
+                      },
+                      {
+                        "name": "TYPE",
+                        "type": "string"
+                      },
+                      {
+                        "name": "SUBTYPE",
+                        "type": "string"
+                      },
+                      {
+                        "name": "RESULT",
+                        "type": "string"
+                      },
+                      {
+                        "name": "REASON",
+                        "type": "string"
+                      },
+                      {
+                        "name": "DESCRIPTION",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "Custom-CortexXdrStreamAlerts": {
+                    "columns": [
+                      {
+                        "name": "friendlyName",
+                        "type": "string"
+                      },
+                      {
+                        "name": "external_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "severity",
+                        "type": "string"
+                      },
+                      {
+                        "name": "matching_status",
+                        "type": "string"
+                      },
+                      {
+                        "name": "end_match_attempt_ts",
+                        "type": "long"
+                      },
+                      {
+                        "name": "local_insert_ts",
+                        "type": "long"
+                      },
+                      {
+                        "name": "bioc_indicator",
+                        "type": "string"
+                      },
+                      {
+                        "name": "matching_service_rule_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "attempt_counter",
+                        "type": "int"
+                      },
+                      {
+                        "name": "is_whitelisted",
+                        "type": "boolean"
+                      },
+                      {
+                        "name": "starred",
+                        "type": "boolean"
+                      },
+                      {
+                        "name": "mitre_technique_id_and_name",
+                        "type": "dynamic"
+                      },
+                      {
+                        "name": "mitre_tactic_id_and_name",
+                        "type": "dynamic"
+                      },
+                      {
+                        "name": "agent_version",
+                        "type": "string"
+                      },
+                      {
+                        "name": "agent_fqdn",
+                        "type": "string"
+                      },
+                      {
+                        "name": "agent_os_type",
+                        "type": "string"
+                      },
+                      {
+                        "name": "agent_data_collection_status",
+                        "type": "boolean"
+                      },
+                      {
+                        "name": "mac",
+                        "type": "string"
+                      },
+                      {
+                        "name": "alert_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "detection_timestamp",
+                        "type": "long"
+                      },
+                      {
+                        "name": "name",
+                        "type": "string"
+                      },
+                      {
+                        "name": "category",
+                        "type": "string"
+                      },
+                      {
+                        "name": "endpoint_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "description",
+                        "type": "string"
+                      },
+                      {
+                        "name": "host_ip",
+                        "type": "string"
+                      },
+                      {
+                        "name": "host_name",
+                        "type": "string"
+                      },
+                      {
+                        "name": "source",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_pretty",
+                        "type": "string"
+                      },
+                      {
+                        "name": "causality_actor_causality_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "causality_actor_process_command_line",
+                        "type": "string"
+                      },
+                      {
+                        "name": "causality_actor_process_image_md5",
+                        "type": "string"
+                      },
+                      {
+                        "name": "causality_actor_process_image_name",
+                        "type": "string"
+                      },
+                      {
+                        "name": "causality_actor_process_image_path",
+                        "type": "string"
+                      },
+                      {
+                        "name": "causality_actor_process_image_sha256",
+                        "type": "string"
+                      },
+                      {
+                        "name": "causality_actor_process_signature_status",
+                        "type": "string"
+                      },
+                      {
+                        "name": "identity_type",
+                        "type": "string"
+                      },
+                      {
+                        "name": "operation_name",
+                        "type": "string"
+                      },
+                      {
+                        "name": "cloud_provider",
+                        "type": "string"
+                      },
+                      {
+                        "name": "resource_type",
+                        "type": "string"
+                      },
+                      {
+                        "name": "cluster_name",
+                        "type": "string"
+                      },
+                      {
+                        "name": "container_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_country",
+                        "type": "string"
+                      },
+                      {
+                        "name": "dns_query_name",
+                        "type": "string"
+                      },
+                      {
+                        "name": "fw_email_recipient",
+                        "type": "string"
+                      },
+                      {
+                        "name": "fw_email_sender",
+                        "type": "string"
+                      },
+                      {
+                        "name": "fw_email_subject",
+                        "type": "string"
+                      },
+                      {
+                        "name": "event_type",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_file_macro_sha256",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_file_md5",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_file_name",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_file_path",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_file_sha256",
+                        "type": "string"
+                      },
+                      {
+                        "name": "fw_rule_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "fw_rule",
+                        "type": "string"
+                      },
+                      {
+                        "name": "image_name",
+                        "type": "string"
+                      },
+                      {
+                        "name": "actor_process_image_name",
+                        "type": "string"
+                      },
+                      {
+                        "name": "actor_process_command_line",
+                        "type": "string"
+                      },
+                      {
+                        "name": "actor_process_image_md5",
+                        "type": "string"
+                      },
+                      {
+                        "name": "actor_process_image_path",
+                        "type": "string"
+                      },
+                      {
+                        "name": "actor_process_os_pid",
+                        "type": "int"
+                      },
+                      {
+                        "name": "actor_process_image_sha256",
+                        "type": "string"
+                      },
+                      {
+                        "name": "actor_process_signature_status",
+                        "type": "string"
+                      },
+                      {
+                        "name": "actor_process_signature_vendor",
+                        "type": "string"
+                      },
+                      {
+                        "name": "actor_thread_thread_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_local_ip",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_local_port",
+                        "type": "int"
+                      },
+                      {
+                        "name": "module_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "os_actor_process_command_line",
+                        "type": "string"
+                      },
+                      {
+                        "name": "os_actor_thread_thread_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "os_actor_process_image_name",
+                        "type": "string"
+                      },
+                      {
+                        "name": "os_actor_process_os_pid",
+                        "type": "int"
+                      },
+                      {
+                        "name": "os_actor_process_image_sha256",
+                        "type": "string"
+                      },
+                      {
+                        "name": "os_actor_process_signature_status",
+                        "type": "string"
+                      },
+                      {
+                        "name": "os_actor_process_signature_vendor",
+                        "type": "string"
+                      },
+                      {
+                        "name": "os_actor_effective_username",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_process_signature_status",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_process_signature_vendor",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_registry_data",
+                        "type": "dynamic"
+                      },
+                      {
+                        "name": "action_registry_full_key",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_external_hostname",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_remote_ip",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_remote_port",
+                        "type": "int"
+                      },
+                      {
+                        "name": "action_process_image_command_line",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_process_image_name",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_process_image_sha256",
+                        "type": "string"
+                      },
+                      {
+                        "name": "fw_url_domain",
+                        "type": "string"
+                      },
+                      {
+                        "name": "user_agent",
+                        "type": "string"
+                      },
+                      {
+                        "name": "alert_domain",
+                        "type": "string"
+                      },
+                      {
+                        "name": "event_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "event_timestamp",
+                        "type": "long"
+                      },
+                      {
+                        "name": "actor_process_instance_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "actor_process_causality_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "actor_causality_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_registry_key_name",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_registry_value_name",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_local_ip_v6",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_remote_ip_v6",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_process_instance_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "action_process_causality_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "os_actor_process_image_path",
+                        "type": "string"
+                      },
+                      {
+                        "name": "os_actor_process_causality_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "os_actor_causality_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "container_name",
+                        "type": "string"
+                      },
+                      {
+                        "name": "namespace",
+                        "type": "string"
+                      },
+                      {
+                        "name": "dst_action_external_hostname",
+                        "type": "string"
+                      },
+                      {
+                        "name": "dst_action_external_port",
+                        "type": "int"
+                      },
+                      {
+                        "name": "image_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "malicious_urls",
+                        "type": "dynamic"
+                      },
+                      {
+                        "name": "fw_is_phishing",
+                        "type": "boolean"
+                      },
+                      {
+                        "name": "user_name",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "Custom-CortexXdrStreamEndpoint": {
+                    "columns": [
+                      {
+                        "name": "friendlyName",
+                        "type": "string"
+                      },
+                      {
+                        "name": "Summary",
+                        "type": "dynamic"
+                      },
+                      {
+                        "name": "Detail",
+                        "type": "dynamic"
+                      }
+                    ]
+                  }
+                },
+                "destinations": {
+                  "logAnalytics": [
+                    {
+                      "workspaceResourceId": "[variables('workspaceResourceId')]",
+                      "name": "clv2ws1"
+                    }
+                  ]
+                },
+                "dataFlows": [
+                  {
+                    "streams": [
+                      "Custom-CortexXdrStreamIncidents"
+                    ],
+                    "destinations": [
+                      "clv2ws1"
+                    ],
+                    "outputStream": "Custom-PaloAltoCortexXDR_Incidents_CL",
+                    "transformKql": "source | project  TimeGenerated = now(), IncidentId=incident_id, IncidentName=incident_name, CreationTime=datetime(1970-01-01) + (creation_time * 1ms), ModificationTime=datetime(1970-01-01) + (modification_time * 1ms), DetectionTime=datetime(1970-01-01) + (detection_time * 1ms), Status=status, Severity=severity, Description=description, AssignedUserMail=assigned_user_mail, assignedUserPrettyName=assigned_user_pretty_name, AlertCount=alert_count, LowSeverityAlertCount=low_severity_alert_count, MedSeverityAlertCount=med_severity_alert_count, HighSeverityAlertCount=high_severity_alert_count, CriticalSeverityAlertCount=critical_severity_alert_count, UserCount=user_count, HostCount=host_count, Notes=notes, ResolveComment=resolve_comment, ResolvedTimestamp=datetime(1970-01-01) + (resolved_timestamp * 1ms), ManualSeverity=manual_severity, ManualDescription=manual_description, XdrUrl=xdr_url, Starred=starred, Hosts=todynamic(hosts), Users=todynamic(users), IncidentSources=todynamic(incident_sources), RuleBasedScore=rule_based_score, ManualScore=manual_score, WildfireHits=wildfire_hits, AlertsGroupingStatus=alerts_grouping_status, MitreTacticsIdsAndNames=todynamic(mitre_tactics_ids_and_names), MitreTechniquesIdsAndNames=todynamic(mitre_techniques_ids_and_names), AlertCategories=todynamic(alert_categories), OriginalTags=todynamic(original_tags), Tags=todynamic(tags), ConnectorName=tostring(friendlyName)"
+                  },
+                  {
+                    "streams": [
+                      "Custom-CortexXdrStreamManagement"
+                    ],
+                    "destinations": [
+                      "clv2ws1"
+                    ],
+                    "outputStream": "Custom-PaloAltoCortexXDR_Audit_Management_CL",
+                    "transformKql": "source | project  TimeGenerated = now(), AuditId=AUDIT_ID, AuditOwnerName=AUDIT_OWNER_NAME, AuditOwnerEmail=AUDIT_OWNER_EMAIL, AuditAssetJSON=todynamic(AUDIT_ASSET_JSON), AuditAssetNames=AUDIT_ASSET_NAMES, AuditHostName=AUDIT_HOSTNAME, AuditResult=AUDIT_RESULT, AuditReason=AUDIT_REASON, AuditDescription=AUDIT_DESCRIPTION, AuditEntity=AUDIT_ENTITY, AuditEntitySubtype=AUDIT_ENTITY_SUBTYPE, AuditSessionId=AUDIT_SESSION_ID, AuditCaseId=AUDIT_CASE_ID, AuditInsertTime=datetime(1970-01-01) + (AUDIT_INSERT_TIME * 1ms), AuditSeverity=AUDIT_SEVERITY,AuditSourceIp=AUDIT_SOURCE_IP,AuditUserAgent=AUDIT_USER_AGENT,AuditUserRoles=todynamic(AUDIT_USER_ROLES), ConnectorName=tostring(friendlyName)"
+                  },
+                  {
+                    "streams": [
+                      "Custom-CortexXdrStreamAgent"
+                    ],
+                    "destinations": [
+                      "clv2ws1"
+                    ],
+                    "outputStream": "Custom-PaloAltoCortexXDR_Audit_Agent_CL",
+                    "transformKql": "source | project TimeGenerated = now(), Timestamp=datetime(1970-01-01) + (TIMESTAMP * 1ms), ReceivedTime=datetime(1970-01-01) + (RECEIVEDTIME * 1ms), EndpointId=ENDPOINTID, EndpointName=ENDPOINTNAME, Domain=DOMAIN, TrapsVersion=TRAPSVERSION, Category=CATEGORY, AgentType=TYPE, Subtype=SUBTYPE, Result=RESULT, Reason=REASON, Description=DESCRIPTION, ConnectorName=tostring(friendlyName)"
+                  },
+                  {
+                    "streams": [
+                      "Custom-CortexXdrStreamAlerts"
+                    ],
+                    "destinations": [
+                      "clv2ws1"
+                    ],
+                    "outputStream": "Custom-PaloAltoCortexXDR_Alerts_CL",
+                    "transformKql": "source | project TimeGenerated = now(), ExternalId = external_id, Severity = severity, MatchingStatus = matching_status, EndMatchAttempt = datetime(1970-01-01) + (end_match_attempt_ts * 1ms), LocalInsert = datetime(1970-01-01) + (local_insert_ts * 1ms), BiocIndicator = bioc_indicator, AttemptCounter = attempt_counter, Whitelisted = is_whitelisted, Starred = starred, MitreTechniqueIdAndName = todynamic(mitre_technique_id_and_name), MitreTacticIdAndName = todynamic(mitre_tactic_id_and_name), AgentVersion = agent_version, AgentFQDN = agent_fqdn, AgentOSType = agent_os_type, AgentDataCollectionStatus = agent_data_collection_status, MacAddress = mac, AlertId = alert_id, DetectionTimestamp = datetime(1970-01-01) + (detection_timestamp * 1ms), Name = name, Category = category, EndpointId = endpoint_id, Description = description, HostIp = host_ip, HostName = host_name, Source = source, Action = action, ActionPretty = action_pretty, CausalityActorCausalityId = causality_actor_causality_id, CausalityActorProcessCommandLine = causality_actor_process_command_line, CausalityActorProcessImageMd5 = causality_actor_process_image_md5, CausalityActorProcessImageName = causality_actor_process_image_name, CausalityActorProcessImagePath = causality_actor_process_image_path, CausalityActorProcessImageSha256 = causality_actor_process_image_sha256, CausalityActorProcessSignatureStatus = causality_actor_process_signature_status, IdentityType = identity_type, OperationName = operation_name, CloudProvider = cloud_provider, ResourceType = resource_type, ClusterName = cluster_name, ContainerId = container_id, ActionCountry = action_country, DnsQueryName = dns_query_name, FwEmailRecipient = fw_email_recipient, FwEmailSender = fw_email_sender, FwEmailSubject = fw_email_subject, EventType = event_type, ActionFileMacroSha256 = action_file_macro_sha256, ActionFileMd5 = action_file_md5, ActionFileName = action_file_name, ActionFilePath = action_file_path, ActionFileSha256 = action_file_sha256, FwRuleId = fw_rule_id, FwRule = fw_rule, ImageName = image_name, ActorProcessImageName = actor_process_image_name, ActorProcessCommandLine = actor_process_command_line, ActorProcessImageMd5 = actor_process_image_md5, ActorProcessImagePath = actor_process_image_path, ActorProcessOsPid = actor_process_os_pid, ActorProcessImageSha256 = actor_process_image_sha256, ActorProcessSignatureStatus = actor_process_signature_status, ActorProcessSignatureVendor = actor_process_signature_vendor, ActorThreadThreadId = actor_thread_thread_id, ActionLocalIp = action_local_ip, ActionLocalPort = action_local_port, ModuleId = module_id, OsActorProcessCommandLine = os_actor_process_command_line, OsActorThreadThreadId = os_actor_thread_thread_id, OsActorProcessImageName = os_actor_process_image_name, OsActorProcessOsPid = os_actor_process_os_pid, OsActorProcessImageSha256 = os_actor_process_image_sha256, OsActorProcessSignatureStatus = os_actor_process_signature_status, OsActorProcessSignatureVendor = os_actor_process_signature_vendor, OsActorEffectiveUsername = os_actor_effective_username, ActionProcessSignatureStatus = action_process_signature_status, ActionProcessSignatureVendor = action_process_signature_vendor, ActionRegistryData = todynamic(action_registry_data), ActionRegistryFullKey = action_registry_full_key, ActionExternalHostname = action_external_hostname, ActionRemoteIp = action_remote_ip, ActionRemotePort = action_remote_port, MatchingServiceRuleId = matching_service_rule_id, ActionProcessImageCommandLine = action_process_image_command_line, ActionProcessImageName = action_process_image_name, ActionProcessImageSha256 = action_process_image_sha256, FwUrlDomain = fw_url_domain, UserAgent = user_agent, AlertDomain = alert_domain, EventId = event_id, EventTimestamp = datetime(1970-01-01) + (event_timestamp * 1ms), ActorProcessInstanceId = actor_process_instance_id, ActorProcessCausalityId = actor_process_causality_id, ActorCausalityId = actor_causality_id, ActionRegistryKeyName = action_registry_key_name, ActionRegistryValueName = action_registry_value_name, ActionLocalIpV6 = action_local_ip_v6, ActionRemoteIpV6 = action_remote_ip_v6, ActionProcessInstanceId = action_process_instance_id, ActionProcessCausalityId = action_process_causality_id, OsActorProcessImagePath = os_actor_process_image_path, OsActorProcessCausalityId = os_actor_process_causality_id, OsActorCausalityId = os_actor_causality_id, ContainerName = container_name, Namespace = namespace, DstActionExternalHostname = dst_action_external_hostname, DstActionExternalPort = dst_action_external_port, ImageId = image_id, MaliciousUrls = todynamic(malicious_urls), FwIsPhishing = fw_is_phishing, UserName = user_name, ConnectorName=tostring(friendlyName)"
+                  },
+                  {
+                    "streams": [
+                      "Custom-CortexXdrStreamEndpoint"
+                    ],
+                    "destinations": [
+                      "clv2ws1"
+                    ],
+                    "outputStream": "Custom-PaloAltoCortexXDR_Endpoints_CL",
+                    "transformKql": "source | where gettype(Summary) != 'array' or array_length(Summary) == 1 | where gettype(Detail) != 'array' or array_length(Detail) <= 1 | extend Summary = iff(gettype(Summary) == 'array', Summary[0], Summary), Detail = iff(gettype(Detail) == 'array', Detail[0], Detail) | where isnotempty(tostring(Summary.agent_id)) and (isnull(Detail) or tostring(Summary.agent_id) == tostring(Detail.endpoint_id)) | project TimeGenerated = now(), AgentId=tostring(Summary.agent_id), AgentStatus=tostring(Summary.agent_status), OperationalStatus=tostring(Summary.operational_status), HostName=tostring(Summary.host_name), AgentType=tostring(Summary.agent_type), IpAddress=todynamic(Summary.ip), LastSeen=datetime(1970-01-01) + (tolong(Summary.last_seen) * 1ms), Tags=todynamic(Summary.tags), Users=todynamic(Summary.users), LastOriginIp=tostring(Detail.public_ip), EndpointVersion=tostring(Detail.endpoint_version), OsType=tostring(Detail.os_type), OsVersion=tostring(Detail.os_version), MacAddress=todynamic(Detail.mac_address), ConnectorName=tostring(friendlyName)"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "PaloAltoCortexXDR_Audit_Agent_CL",
+              "apiVersion": "2022-10-01",
+              "type": "Microsoft.OperationalInsights/workspaces/tables",
+              "location": "[parameters('workspace-location')]",
+              "kind": null,
+              "properties": {
+                "schema": {
+                  "name": "PaloAltoCortexXDR_Audit_Agent_CL",
+                  "description": "Palo Alto Cortex XDR logs",
+                  "columns": [
+                    {
+                      "name": "TimeGenerated",
+                      "type": "datetime",
+                      "isDefaultDisplay": true
+                    },
+                    {
+                      "name": "ConnectorName",
+                      "type": "string",
+                      "description": "Connector name"
+                    },
+                    {
+                      "name": "Timestamp",
+                      "type": "datetime",
+                      "description": "Timestamp"
+                    },
+                    {
+                      "name": "ReceivedTime",
+                      "type": "datetime",
+                      "description": "Received time"
+                    },
+                    {
+                      "name": "EndpointId",
+                      "type": "string",
+                      "description": "Endpoint id"
+                    },
+                    {
+                      "name": "EndpointName",
+                      "type": "string",
+                      "description": "Endpoint name"
+                    },
+                    {
+                      "name": "Domain",
+                      "type": "string",
+                      "description": "Domain"
+                    },
+                    {
+                      "name": "TrapsVersion",
+                      "type": "string",
+                      "description": "Traps version"
+                    },
+                    {
+                      "name": "Category",
+                      "type": "string",
+                      "description": "Category"
+                    },
+                    {
+                      "name": "AgentType",
+                      "type": "string",
+                      "description": "Agent type"
+                    },
+                    {
+                      "name": "Subtype",
+                      "type": "string",
+                      "description": "Subtype"
+                    },
+                    {
+                      "name": "Result",
+                      "type": "string",
+                      "description": "Result"
+                    },
+                    {
+                      "name": "Reason",
+                      "type": "string",
+                      "description": "Reason"
+                    },
+                    {
+                      "name": "Description",
+                      "type": "string",
+                      "description": "Description"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "PaloAltoCortexXDR_Alerts_CL",
+              "apiVersion": "2022-10-01",
+              "type": "Microsoft.OperationalInsights/workspaces/tables",
+              "location": "[parameters('workspace-location')]",
+              "kind": null,
+              "properties": {
+                "schema": {
+                  "name": "PaloAltoCortexXDR_Alerts_CL",
+                  "description": "Palo Alto Cortex XDR logs",
+                  "columns": [
+                    {
+                      "name": "TimeGenerated",
+                      "type": "datetime",
+                      "isDefaultDisplay": true
+                    },
+                    {
+                      "name": "ConnectorName",
+                      "type": "string",
+                      "description": "Connector name"
+                    },
+                    {
+                      "name": "ExternalId",
+                      "type": "string",
+                      "description": "External id"
+                    },
+                    {
+                      "name": "Severity",
+                      "type": "string",
+                      "description": "Severity"
+                    },
+                    {
+                      "name": "MatchingStatus",
+                      "type": "string",
+                      "description": "Matching status"
+                    },
+                    {
+                      "name": "EndMatchAttempt",
+                      "type": "datetime",
+                      "description": "End match attempt"
+                    },
+                    {
+                      "name": "LocalInsert",
+                      "type": "datetime",
+                      "description": "Local insert"
+                    },
+                    {
+                      "name": "BiocIndicator",
+                      "type": "string",
+                      "description": "Bioc indicator"
+                    },
+                    {
+                      "name": "MatchingServiceRuleId",
+                      "type": "string",
+                      "description": "Matching service rule id"
+                    },
+                    {
+                      "name": "AttemptCounter",
+                      "type": "int",
+                      "description": "Attempt counter"
+                    },
+                    {
+                      "name": "Whitelisted",
+                      "type": "boolean",
+                      "description": "Whitelisted"
+                    },
+                    {
+                      "name": "Starred",
+                      "type": "boolean",
+                      "description": "Starred"
+                    },
+                    {
+                      "name": "MitreTechniqueIdAndName",
+                      "type": "dynamic",
+                      "description": "Mitre technique id and name"
+                    },
+                    {
+                      "name": "MitreTacticIdAndName",
+                      "type": "dynamic",
+                      "description": "Mitre tactic id and name"
+                    },
+                    {
+                      "name": "AgentVersion",
+                      "type": "string",
+                      "description": "Agent version"
+                    },
+                    {
+                      "name": "AgentFQDN",
+                      "type": "string",
+                      "description": "Agent fqdn"
+                    },
+                    {
+                      "name": "AgentOSType",
+                      "type": "string",
+                      "description": "Agent os type"
+                    },
+                    {
+                      "name": "AgentDataCollectionStatus",
+                      "type": "boolean",
+                      "description": "Agent data collection status"
+                    },
+                    {
+                      "name": "MacAddress",
+                      "type": "string",
+                      "description": "Mac address"
+                    },
+                    {
+                      "name": "AlertId",
+                      "type": "string",
+                      "description": "Alert id"
+                    },
+                    {
+                      "name": "DetectionTimestamp",
+                      "type": "datetime",
+                      "description": "Detection timestamp"
+                    },
+                    {
+                      "name": "Name",
+                      "type": "string",
+                      "description": "Name"
+                    },
+                    {
+                      "name": "Category",
+                      "type": "string",
+                      "description": "Category"
+                    },
+                    {
+                      "name": "EndpointId",
+                      "type": "string",
+                      "description": "Endpoint id"
+                    },
+                    {
+                      "name": "Description",
+                      "type": "string",
+                      "description": "Description"
+                    },
+                    {
+                      "name": "HostIp",
+                      "type": "string",
+                      "description": "Host ip"
+                    },
+                    {
+                      "name": "HostName",
+                      "type": "string",
+                      "description": "Host name"
+                    },
+                    {
+                      "name": "Source",
+                      "type": "string",
+                      "description": "Source"
+                    },
+                    {
+                      "name": "Action",
+                      "type": "string",
+                      "description": "Action"
+                    },
+                    {
+                      "name": "ActionPretty",
+                      "type": "string",
+                      "description": "Action pretty"
+                    },
+                    {
+                      "name": "CausalityActorCausalityId",
+                      "type": "string",
+                      "description": "Causality actor causality id"
+                    },
+                    {
+                      "name": "CausalityActorProcessCommandLine",
+                      "type": "string",
+                      "description": "Causality actor process command line"
+                    },
+                    {
+                      "name": "CausalityActorProcessImageMd5",
+                      "type": "string",
+                      "description": "Causality actor process image md5"
+                    },
+                    {
+                      "name": "CausalityActorProcessImageName",
+                      "type": "string",
+                      "description": "Causality actor process image name"
+                    },
+                    {
+                      "name": "CausalityActorProcessImagePath",
+                      "type": "string",
+                      "description": "Causality actor process image path"
+                    },
+                    {
+                      "name": "CausalityActorProcessImageSha256",
+                      "type": "string",
+                      "description": "Causality actor process image sha256"
+                    },
+                    {
+                      "name": "CausalityActorProcessSignatureStatus",
+                      "type": "string",
+                      "description": "Causality actor process signature status"
+                    },
+                    {
+                      "name": "IdentityType",
+                      "type": "string",
+                      "description": "Identity type"
+                    },
+                    {
+                      "name": "OperationName",
+                      "type": "string",
+                      "description": "Operation name"
+                    },
+                    {
+                      "name": "CloudProvider",
+                      "type": "string",
+                      "description": "Cloud provider"
+                    },
+                    {
+                      "name": "ResourceType",
+                      "type": "string",
+                      "description": "Resource type"
+                    },
+                    {
+                      "name": "ClusterName",
+                      "type": "string",
+                      "description": "Cluster name"
+                    },
+                    {
+                      "name": "ContainerId",
+                      "type": "string",
+                      "description": "Container id"
+                    },
+                    {
+                      "name": "ActionCountry",
+                      "type": "string",
+                      "description": "Action country"
+                    },
+                    {
+                      "name": "DnsQueryName",
+                      "type": "string",
+                      "description": "Dns query name"
+                    },
+                    {
+                      "name": "FwEmailRecipient",
+                      "type": "string",
+                      "description": "Fw email recipient"
+                    },
+                    {
+                      "name": "FwEmailSender",
+                      "type": "string",
+                      "description": "Fw email sender"
+                    },
+                    {
+                      "name": "FwEmailSubject",
+                      "type": "string",
+                      "description": "Fw email subject"
+                    },
+                    {
+                      "name": "EventType",
+                      "type": "string",
+                      "description": "Event type"
+                    },
+                    {
+                      "name": "ActionFileMacroSha256",
+                      "type": "string",
+                      "description": "Action file macro sha256"
+                    },
+                    {
+                      "name": "ActionFileMd5",
+                      "type": "string",
+                      "description": "Action file md5"
+                    },
+                    {
+                      "name": "ActionFileName",
+                      "type": "string",
+                      "description": "Action file name"
+                    },
+                    {
+                      "name": "ActionFilePath",
+                      "type": "string",
+                      "description": "Action file path"
+                    },
+                    {
+                      "name": "ActionFileSha256",
+                      "type": "string",
+                      "description": "Action file sha256"
+                    },
+                    {
+                      "name": "FwRuleId",
+                      "type": "string",
+                      "description": "Fw rule id"
+                    },
+                    {
+                      "name": "FwRule",
+                      "type": "string",
+                      "description": "Fw rule"
+                    },
+                    {
+                      "name": "ImageName",
+                      "type": "string",
+                      "description": "Image name"
+                    },
+                    {
+                      "name": "ActorProcessImageName",
+                      "type": "string",
+                      "description": "Actor process image name"
+                    },
+                    {
+                      "name": "ActorProcessCommandLine",
+                      "type": "string",
+                      "description": "Actor process command line"
+                    },
+                    {
+                      "name": "ActorProcessImageMd5",
+                      "type": "string",
+                      "description": "Actor process image md5"
+                    },
+                    {
+                      "name": "ActorProcessImagePath",
+                      "type": "string",
+                      "description": "Actor process image path"
+                    },
+                    {
+                      "name": "ActorProcessOsPid",
+                      "type": "int",
+                      "description": "Actor process os pid"
+                    },
+                    {
+                      "name": "ActorProcessImageSha256",
+                      "type": "string",
+                      "description": "Actor process image sha256"
+                    },
+                    {
+                      "name": "ActorProcessSignatureStatus",
+                      "type": "string",
+                      "description": "Actor process signature status"
+                    },
+                    {
+                      "name": "ActorProcessSignatureVendor",
+                      "type": "string",
+                      "description": "Actor process signature vendor"
+                    },
+                    {
+                      "name": "ActorThreadThreadId",
+                      "type": "string",
+                      "description": "Actor thread thread id"
+                    },
+                    {
+                      "name": "ActionLocalIp",
+                      "type": "string",
+                      "description": "Action local ip"
+                    },
+                    {
+                      "name": "ActionLocalPort",
+                      "type": "int",
+                      "description": "Action local port"
+                    },
+                    {
+                      "name": "ModuleId",
+                      "type": "string",
+                      "description": "Module id"
+                    },
+                    {
+                      "name": "OsActorProcessCommandLine",
+                      "type": "string",
+                      "description": "Os actor process command line"
+                    },
+                    {
+                      "name": "OsActorThreadThreadId",
+                      "type": "string",
+                      "description": "Os actor thread thread id"
+                    },
+                    {
+                      "name": "OsActorProcessImageName",
+                      "type": "string",
+                      "description": "Os actor process image name"
+                    },
+                    {
+                      "name": "OsActorProcessOsPid",
+                      "type": "int",
+                      "description": "Os actor process os pid"
+                    },
+                    {
+                      "name": "OsActorProcessImageSha256",
+                      "type": "string",
+                      "description": "Os actor process image sha256"
+                    },
+                    {
+                      "name": "OsActorProcessSignatureStatus",
+                      "type": "string",
+                      "description": "Os actor process signature status"
+                    },
+                    {
+                      "name": "OsActorProcessSignatureVendor",
+                      "type": "string",
+                      "description": "Os actor process signature vendor"
+                    },
+                    {
+                      "name": "OsActorEffectiveUsername",
+                      "type": "string",
+                      "description": "Os actor effective username"
+                    },
+                    {
+                      "name": "ActionProcessSignatureStatus",
+                      "type": "string",
+                      "description": "Action process signature status"
+                    },
+                    {
+                      "name": "ActionProcessSignatureVendor",
+                      "type": "string",
+                      "description": "Action process signature vendor"
+                    },
+                    {
+                      "name": "ActionRegistryData",
+                      "type": "dynamic",
+                      "description": "Action registry data"
+                    },
+                    {
+                      "name": "ActionRegistryFullKey",
+                      "type": "string",
+                      "description": "Action registry full key"
+                    },
+                    {
+                      "name": "ActionExternalHostname",
+                      "type": "string",
+                      "description": "Action external hostname"
+                    },
+                    {
+                      "name": "ActionRemoteIp",
+                      "type": "string",
+                      "description": "Action remote ip"
+                    },
+                    {
+                      "name": "ActionRemotePort",
+                      "type": "int",
+                      "description": "Action remote port"
+                    },
+                    {
+                      "name": "ActionProcessImageCommandLine",
+                      "type": "string",
+                      "description": "Action process image command line"
+                    },
+                    {
+                      "name": "ActionProcessImageName",
+                      "type": "string",
+                      "description": "Action process image name"
+                    },
+                    {
+                      "name": "ActionProcessImageSha256",
+                      "type": "string",
+                      "description": "Action process image sha256"
+                    },
+                    {
+                      "name": "FwUrlDomain",
+                      "type": "string",
+                      "description": "Fw url domain"
+                    },
+                    {
+                      "name": "UserAgent",
+                      "type": "string",
+                      "description": "User agent"
+                    },
+                    {
+                      "name": "AlertDomain",
+                      "type": "string",
+                      "description": "Alert domain"
+                    },
+                    {
+                      "name": "EventId",
+                      "type": "string",
+                      "description": "Event id"
+                    },
+                    {
+                      "name": "EventTimestamp",
+                      "type": "datetime",
+                      "description": "Event timestamp"
+                    },
+                    {
+                      "name": "ActorProcessInstanceId",
+                      "type": "string",
+                      "description": "Actor process instance id"
+                    },
+                    {
+                      "name": "ActorProcessCausalityId",
+                      "type": "string",
+                      "description": "Actor process causality id"
+                    },
+                    {
+                      "name": "ActorCausalityId",
+                      "type": "string",
+                      "description": "Actor causality id"
+                    },
+                    {
+                      "name": "ActionRegistryKeyName",
+                      "type": "string",
+                      "description": "Action registry key name"
+                    },
+                    {
+                      "name": "ActionRegistryValueName",
+                      "type": "string",
+                      "description": "Action registry value name"
+                    },
+                    {
+                      "name": "ActionLocalIpV6",
+                      "type": "string",
+                      "description": "Action local ip v6"
+                    },
+                    {
+                      "name": "ActionRemoteIpV6",
+                      "type": "string",
+                      "description": "Action remote ip v6"
+                    },
+                    {
+                      "name": "ActionProcessInstanceId",
+                      "type": "string",
+                      "description": "Action process instance id"
+                    },
+                    {
+                      "name": "ActionProcessCausalityId",
+                      "type": "string",
+                      "description": "Action process causality id"
+                    },
+                    {
+                      "name": "OsActorProcessImagePath",
+                      "type": "string",
+                      "description": "Os actor process image path"
+                    },
+                    {
+                      "name": "OsActorProcessCausalityId",
+                      "type": "string",
+                      "description": "Os actor process causality id"
+                    },
+                    {
+                      "name": "OsActorCausalityId",
+                      "type": "string",
+                      "description": "Os actor causality id"
+                    },
+                    {
+                      "name": "ContainerName",
+                      "type": "string",
+                      "description": "Container name"
+                    },
+                    {
+                      "name": "Namespace",
+                      "type": "string",
+                      "description": "Namespace"
+                    },
+                    {
+                      "name": "DstActionExternalHostname",
+                      "type": "string",
+                      "description": "Dst action external hostname"
+                    },
+                    {
+                      "name": "DstActionExternalPort",
+                      "type": "int",
+                      "description": "Dst action external port"
+                    },
+                    {
+                      "name": "ImageId",
+                      "type": "string",
+                      "description": "Image id"
+                    },
+                    {
+                      "name": "MaliciousUrls",
+                      "type": "dynamic",
+                      "description": "Malicious urls"
+                    },
+                    {
+                      "name": "FwIsPhishing",
+                      "type": "boolean",
+                      "description": "Fw is phishing"
+                    },
+                    {
+                      "name": "UserName",
+                      "type": "string",
+                      "description": "User name"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "PaloAltoCortexXDR_Endpoints_CL",
+              "apiVersion": "2022-10-01",
+              "type": "Microsoft.OperationalInsights/workspaces/tables",
+              "location": "[parameters('workspace-location')]",
+              "kind": null,
+              "properties": {
+                "schema": {
+                  "name": "PaloAltoCortexXDR_Endpoints_CL",
+                  "description": "Palo Alto Cortex XDR logs",
+                  "columns": [
+                    {
+                      "name": "TimeGenerated",
+                      "type": "datetime",
+                      "isDefaultDisplay": true
+                    },
+                    {
+                      "name": "ConnectorName",
+                      "type": "string",
+                      "description": "Connector name"
+                    },
+                    {
+                      "name": "AgentId",
+                      "type": "string",
+                      "description": "Agent id"
+                    },
+                    {
+                      "name": "AgentStatus",
+                      "type": "string",
+                      "description": "Agent status"
+                    },
+                    {
+                      "name": "OperationalStatus",
+                      "type": "string",
+                      "description": "Operational status"
+                    },
+                    {
+                      "name": "HostName",
+                      "type": "string",
+                      "description": "Host name"
+                    },
+                    {
+                      "name": "AgentType",
+                      "type": "string",
+                      "description": "Agent type"
+                    },
+                    {
+                      "name": "IpAddress",
+                      "type": "dynamic",
+                      "description": "Ip address"
+                    },
+                    {
+                      "name": "LastSeen",
+                      "type": "datetime",
+                      "description": "Last seen"
+                    },
+                    {
+                      "name": "Tags",
+                      "type": "dynamic",
+                      "description": "Tags"
+                    },
+                    {
+                      "name": "Users",
+                      "type": "dynamic",
+                      "description": "Users"
+                    },
+                    {
+                      "name": "LastOriginIp",
+                      "type": "string",
+                      "description": "Last origin ip"
+                    },
+                    {
+                      "name": "EndpointVersion",
+                      "type": "string",
+                      "description": "Endpoint version"
+                    },
+                    {
+                      "name": "OsType",
+                      "type": "string",
+                      "description": "Os type"
+                    },
+                    {
+                      "name": "OsVersion",
+                      "type": "string",
+                      "description": "Os version"
+                    },
+                    {
+                      "name": "MacAddress",
+                      "type": "dynamic",
+                      "description": "Mac address"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "PaloAltoCortexXDR_Incidents_CL",
+              "apiVersion": "2022-10-01",
+              "type": "Microsoft.OperationalInsights/workspaces/tables",
+              "location": "[parameters('workspace-location')]",
+              "kind": null,
+              "properties": {
+                "schema": {
+                  "name": "PaloAltoCortexXDR_Incidents_CL",
+                  "description": "Palo Alto Cortex XDR logs",
+                  "columns": [
+                    {
+                      "name": "TimeGenerated",
+                      "type": "datetime",
+                      "isDefaultDisplay": true
+                    },
+                    {
+                      "name": "ConnectorName",
+                      "type": "string",
+                      "description": "Connector name"
+                    },
+                    {
+                      "name": "IncidentId",
+                      "type": "string",
+                      "description": "Incident id"
+                    },
+                    {
+                      "name": "IncidentName",
+                      "type": "string",
+                      "description": "Incident name"
+                    },
+                    {
+                      "name": "CreationTime",
+                      "type": "datetime",
+                      "description": "Creation time"
+                    },
+                    {
+                      "name": "ModificationTime",
+                      "type": "datetime",
+                      "description": "Modification time"
+                    },
+                    {
+                      "name": "DetectionTime",
+                      "type": "datetime",
+                      "description": "Detection time"
+                    },
+                    {
+                      "name": "Status",
+                      "type": "string",
+                      "description": "Status"
+                    },
+                    {
+                      "name": "Severity",
+                      "type": "string",
+                      "description": "Severity"
+                    },
+                    {
+                      "name": "Description",
+                      "type": "string",
+                      "description": "Description"
+                    },
+                    {
+                      "name": "AssignedUserMail",
+                      "type": "string",
+                      "description": "Assigned user mail"
+                    },
+                    {
+                      "name": "assignedUserPrettyName",
+                      "type": "string",
+                      "description": "Assigned user pretty name"
+                    },
+                    {
+                      "name": "AlertCount",
+                      "type": "int",
+                      "description": "Alert count"
+                    },
+                    {
+                      "name": "LowSeverityAlertCount",
+                      "type": "int",
+                      "description": "Low severity alert count"
+                    },
+                    {
+                      "name": "MedSeverityAlertCount",
+                      "type": "int",
+                      "description": "Med severity alert count"
+                    },
+                    {
+                      "name": "HighSeverityAlertCount",
+                      "type": "int",
+                      "description": "High severity alert count"
+                    },
+                    {
+                      "name": "CriticalSeverityAlertCount",
+                      "type": "int",
+                      "description": "Critical severity alert count"
+                    },
+                    {
+                      "name": "UserCount",
+                      "type": "int",
+                      "description": "User count"
+                    },
+                    {
+                      "name": "HostCount",
+                      "type": "int",
+                      "description": "Host count"
+                    },
+                    {
+                      "name": "Notes",
+                      "type": "string",
+                      "description": "Notes"
+                    },
+                    {
+                      "name": "ResolveComment",
+                      "type": "string",
+                      "description": "Resolve comment"
+                    },
+                    {
+                      "name": "ResolvedTimestamp",
+                      "type": "datetime",
+                      "description": "Resolved timestamp"
+                    },
+                    {
+                      "name": "ManualSeverity",
+                      "type": "string",
+                      "description": "Manual severity"
+                    },
+                    {
+                      "name": "ManualDescription",
+                      "type": "string",
+                      "description": "Manual description"
+                    },
+                    {
+                      "name": "XdrUrl",
+                      "type": "string",
+                      "description": "Xdr url"
+                    },
+                    {
+                      "name": "Starred",
+                      "type": "boolean",
+                      "description": "Starred"
+                    },
+                    {
+                      "name": "Hosts",
+                      "type": "dynamic",
+                      "description": "Hosts"
+                    },
+                    {
+                      "name": "Users",
+                      "type": "dynamic",
+                      "description": "Users"
+                    },
+                    {
+                      "name": "IncidentSources",
+                      "type": "dynamic",
+                      "description": "Incident sources"
+                    },
+                    {
+                      "name": "RuleBasedScore",
+                      "type": "int",
+                      "description": "Rule based score"
+                    },
+                    {
+                      "name": "ManualScore",
+                      "type": "int",
+                      "description": "Manual score"
+                    },
+                    {
+                      "name": "WildfireHits",
+                      "type": "int",
+                      "description": "Wildfire hits"
+                    },
+                    {
+                      "name": "AlertsGroupingStatus",
+                      "type": "string",
+                      "description": "Alerts grouping status"
+                    },
+                    {
+                      "name": "MitreTacticsIdsAndNames",
+                      "type": "dynamic",
+                      "description": "Mitre tactics ids and names"
+                    },
+                    {
+                      "name": "MitreTechniquesIdsAndNames",
+                      "type": "dynamic",
+                      "description": "Mitre techniques ids and names"
+                    },
+                    {
+                      "name": "AlertCategories",
+                      "type": "dynamic",
+                      "description": "Alert categories"
+                    },
+                    {
+                      "name": "OriginalTags",
+                      "type": "dynamic",
+                      "description": "Original tags"
+                    },
+                    {
+                      "name": "Tags",
+                      "type": "dynamic",
+                      "description": "Tags"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "PaloAltoCortexXDR_Audit_Management_CL",
+              "apiVersion": "2022-10-01",
+              "type": "Microsoft.OperationalInsights/workspaces/tables",
+              "location": "[parameters('workspace-location')]",
+              "kind": null,
+              "properties": {
+                "schema": {
+                  "name": "PaloAltoCortexXDR_Audit_Management_CL",
+                  "description": "Palo Alto Cortex XDR logs",
+                  "columns": [
+                    {
+                      "name": "TimeGenerated",
+                      "type": "datetime",
+                      "isDefaultDisplay": true
+                    },
+                    {
+                      "name": "ConnectorName",
+                      "type": "string",
+                      "description": "Connector name"
+                    },
+                    {
+                      "name": "AuditId",
+                      "type": "int",
+                      "description": "Audit id"
+                    },
+                    {
+                      "name": "AuditOwnerName",
+                      "type": "string",
+                      "description": "Audit owner name"
+                    },
+                    {
+                      "name": "AuditOwnerEmail",
+                      "type": "string",
+                      "description": "Audit owner email"
+                    },
+                    {
+                      "name": "AuditAssetJSON",
+                      "type": "dynamic",
+                      "description": "Audit asset json"
+                    },
+                    {
+                      "name": "AuditAssetNames",
+                      "type": "string",
+                      "description": "Audit asset names"
+                    },
+                    {
+                      "name": "AuditHostName",
+                      "type": "string",
+                      "description": "Audit host name"
+                    },
+                    {
+                      "name": "AuditResult",
+                      "type": "string",
+                      "description": "Audit result"
+                    },
+                    {
+                      "name": "AuditReason",
+                      "type": "string",
+                      "description": "Audit reason"
+                    },
+                    {
+                      "name": "AuditDescription",
+                      "type": "string",
+                      "description": "Audit description"
+                    },
+                    {
+                      "name": "AuditEntity",
+                      "type": "string",
+                      "description": "Audit entity"
+                    },
+                    {
+                      "name": "AuditEntitySubtype",
+                      "type": "string",
+                      "description": "Audit entity subtype"
+                    },
+                    {
+                      "name": "AuditSessionId",
+                      "type": "int",
+                      "description": "Audit session id"
+                    },
+                    {
+                      "name": "AuditCaseId",
+                      "type": "int",
+                      "description": "Audit case id"
+                    },
+                    {
+                      "name": "AuditInsertTime",
+                      "type": "datetime",
+                      "description": "Audit insert time"
+                    },
+                    {
+                      "name": "AuditSeverity",
+                      "type": "string",
+                      "description": "Audit severity"
+                    },
+                    {
+                      "name": "AuditSourceIp",
+                      "type": "string",
+                      "description": "Audit source ip"
+                    },
+                    {
+                      "name": "AuditUserAgent",
+                      "type": "string",
+                      "description": "Audit user agent"
+                    },
+                    {
+                      "name": "AuditUserRoles",
+                      "type": "dynamic",
+                      "description": "Audit user roles"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "contentProductId": "[concat(take(variables('_solutionId'), 50),'-','dc','-', uniqueString(concat(variables('_solutionId'),'-','DataConnector','-',variables('_dataConnectorContentIdConnectorDefinition1'),'-', variables('dataConnectorCCPVersion'))))]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "version": "[variables('dataConnectorCCPVersion')]"
+      }
+    },
+    {
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',variables('_dataConnectorContentIdConnectorDefinition1'))]",
+      "apiVersion": "2022-09-01-preview",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectorDefinitions",
+      "location": "[parameters('workspace-location')]",
+      "kind": "Customizable",
+      "properties": {
+        "connectorUiConfig": {
+          "id": "CortexXDRDataConnector",
+          "title": "Palo Alto Cortex XDR (via Codeless Connector Framework)",
+          "publisher": "Microsoft",
+          "descriptionMarkdown": "Ingests Palo Alto Cortex XDR incidents, alerts, endpoint inventory, agent audit and management audit logs. Endpoint inventory is enriched with Get Endpoint details, including Last Origin IP.",
+          "graphQueries": [
+            {
+              "metricName": "Total incident logs received",
+              "legend": "Palo Alto Cortex XDR incident Logs",
+              "baseQuery": "PaloAltoCortexXDR_Incidents_CL"
+            },
+            {
+              "metricName": "Total Endpoint logs received",
+              "legend": "Palo Alto Cortex XDR endpoint Logs",
+              "baseQuery": "PaloAltoCortexXDR_Endpoints_CL"
+            },
+            {
+              "metricName": "Total Audit Management logs received",
+              "legend": "Palo Alto Cortex XDR Audit Management Logs",
+              "baseQuery": "PaloAltoCortexXDR_Audit_Management_CL"
+            },
+            {
+              "metricName": "Total Agent Audit logs received",
+              "legend": "Palo Alto Cortex XDR Agent Audit Logs",
+              "baseQuery": "PaloAltoCortexXDR_Audit_Agent_CL"
+            },
+            {
+              "metricName": "Total Alert logs received",
+              "legend": "Palo Alto Cortex XDR Alert Logs",
+              "baseQuery": "PaloAltoCortexXDR_Alerts_CL"
+            }
+          ],
+          "sampleQueries": [
+            {
+              "description": "Get Sample of Cortex XDR incident logs",
+              "query": "PaloAltoCortexXDR_Incidents_CL| take 10"
+            },
+            {
+              "description": "Get Sample of Cortex XDR endpoint logs",
+              "query": "PaloAltoCortexXDR_Endpoints_CL| take 10"
+            },
+            {
+              "description": "Get Sample of Cortex XDR alert logs",
+              "query": "PaloAltoCortexXDR_Alerts_CL| take 10"
+            },
+            {
+              "description": "Get Sample of Cortex XDR Audit Management logs",
+              "query": "PaloAltoCortexXDR_Audit_Management_CL| take 10"
+            },
+            {
+              "description": "Get Sample of Cortex XDR Agent Audit logs",
+              "query": "PaloAltoCortexXDR_Audit_Agent_CL| take 10"
+            }
+          ],
+          "dataTypes": [
+            {
+              "name": "PaloAltoCortexXDR_Incidents_CL",
+              "lastDataReceivedQuery": "PaloAltoCortexXDR_Incidents_CL\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+            },
+            {
+              "name": "PaloAltoCortexXDR_Endpoints_CL",
+              "lastDataReceivedQuery": "PaloAltoCortexXDR_Endpoints_CL\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+            },
+            {
+              "name": "PaloAltoCortexXDR_Alerts_CL",
+              "lastDataReceivedQuery": "PaloAltoCortexXDR_Alerts_CL\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+            },
+            {
+              "name": "PaloAltoCortexXDR_Audit_Management_CL",
+              "lastDataReceivedQuery": "PaloAltoCortexXDR_Audit_Management_CL\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+            },
+            {
+              "name": "PaloAltoCortexXDR_Audit_Agent_CL",
+              "lastDataReceivedQuery": "PaloAltoCortexXDR_Audit_Agent_CL\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+            }
+          ],
+          "connectivityCriteria": [
+            {
+              "type": "HasDataConnectors"
+            }
+          ],
+          "availability": {
+            "isPreview": false,
+            "status": 1
+          },
+          "permissions": {
+            "resourceProvider": [
+              {
+                "provider": "Microsoft.OperationalInsights/workspaces",
+                "permissionsDisplayText": "Read and Write permissions are required.",
+                "providerDisplayName": "Workspace",
+                "scope": "Workspace",
+                "requiredPermissions": {
+                  "write": true,
+                  "read": true,
+                  "delete": true,
+                  "action": false
+                }
+              }
+            ]
+          },
+          "instructionSteps": [
+            {
+              "title": "Configuration steps for the Palo Alto Cortex XDR API",
+              "description": "Follow the instructions below to obtain your API URL and API Token.",
+              "instructions": [
+                {
+                  "type": "Markdown",
+                  "parameters": {
+                    "content": "For more information, see the [Cortex XDR API guide](https://cortex-docs.paloaltonetworks.com/xdr-3-api/get-started-with-cortex-xdr-apis)."
+                  }
+                },
+                {
+                  "type": "Markdown",
+                  "parameters": {
+                    "content": "#### 1. Retrieve API URL\nLog in to your Cortex XDR console. Navigate to **Settings > Configurations > Integrations > API Keys** and select **Copy API URL**."
+                  }
+                },
+                {
+                  "type": "Markdown",
+                  "parameters": {
+                    "content": "#### 2. Retrieve API Token\nOn the **API Keys** page, select **New Key**, choose **Standard**, and select **Generate**. Copy the API Token and its API Key ID. Give the key read access to incidents, alerts, endpoints and audits.\n\n**Standard keys only:** Advanced keys are not supported."
+                  }
+                },
+                {
+                  "type": "DataConnectorsGrid",
+                  "parameters": {
+                    "mapping": [
+                      {
+                        "columnName": "Connection Name",
+                        "columnValue": "properties.addOnAttributes.friendlyName"
+                      },
+                      {
+                        "columnName": "Feed",
+                        "columnValue": "properties.dataType"
+                      },
+                      {
+                        "columnName": "API Endpoint",
+                        "columnValue": "properties.request.apiEndpoint"
+                      }
+                    ],
+                    "menuItems": [
+                      "DeleteConnector"
+                    ]
+                  }
+                },
+                {
+                  "type": "ContextPane",
+                  "parameters": {
+                    "isPrimary": true,
+                    "label": "Add connection",
+                    "title": "Add Cortex XDR connection",
+                    "contextPaneType": "DataConnectorsContextPane",
+                    "instructionSteps": [
+                      {
+                        "title": "Connection settings",
+                        "description": "Provide the connection parameters for this data source.",
+                        "instructions": [
+                          {
+                            "type": "Textbox",
+                            "parameters": {
+                              "label": "Connection Name",
+                              "placeholder": "Unique name for this Cortex XDR connection",
+                              "type": "text",
+                              "name": "friendlyName",
+                              "validations": {
+                                "required": true
+                              }
+                            }
+                          },
+                          {
+                            "type": "Textbox",
+                            "parameters": {
+                              "label": "Base API URL",
+                              "placeholder": "API URL copied from the Cortex XDR console",
+                              "type": "text",
+                              "name": "apiUrl",
+                              "validations": {
+                                "required": true
+                              }
+                            }
+                          },
+                          {
+                            "type": "Textbox",
+                            "parameters": {
+                              "label": "API Key ID",
+                              "placeholder": "API ID",
+                              "type": "text",
+                              "name": "apiId",
+                              "validations": {
+                                "required": true
+                              }
+                            }
+                          },
+                          {
+                            "type": "Textbox",
+                            "parameters": {
+                              "label": "API Token",
+                              "placeholder": "API Token",
+                              "type": "password",
+                              "name": "apiToken",
+                              "validations": {
+                                "required": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "isConnectivityCriteriasMatchSome": false
+        }
+      }
+    },
+    {
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', variables('_dataConnectorContentIdConnectorDefinition1')))]",
+      "apiVersion": "2022-01-01-preview",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+      "properties": {
+        "parentId": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectorDefinitions', variables('_dataConnectorContentIdConnectorDefinition1'))]",
+        "contentId": "[variables('_dataConnectorContentIdConnectorDefinition1')]",
+        "kind": "DataConnector",
+        "version": "[variables('dataConnectorCCPVersion')]",
+        "source": {
+          "sourceId": "[variables('_solutionId')]",
+          "name": "[variables('_solutionName')]",
+          "kind": "Solution"
+        },
+        "author": {
+          "name": "Microsoft"
+        },
+        "support": {
+          "name": "Microsoft Corporation",
+          "email": "support@microsoft.com",
+          "tier": "Microsoft",
+          "link": "https://support.microsoft.com"
+        },
+        "dependencies": {
+          "criteria": [
+            {
+              "version": "[variables('dataConnectorCCPVersion')]",
+              "contentId": "[variables('_dataConnectorContentIdConnections1')]",
+              "kind": "ResourcesDataConnector"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/', variables('dataConnectorTemplateNameConnections1'), variables('dataConnectorCCPVersion'))]",
+      "location": "[parameters('workspace-location')]",
+      "dependsOn": [
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
+      ],
+      "properties": {
+        "contentId": "[variables('_dataConnectorContentIdConnections1')]",
+        "displayName": "Palo Alto Cortex XDR (via Codeless Connector Framework)",
+        "contentKind": "ResourcesDataConnector",
+        "mainTemplate": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "[variables('dataConnectorCCPVersion')]",
+          "parameters": {
+            "guidValue": {
+              "defaultValue": "[[newGuid()]",
+              "type": "securestring"
+            },
+            "innerWorkspace": {
+              "defaultValue": "[parameters('workspace')]",
+              "type": "securestring"
+            },
+            "connectorDefinitionName": {
+              "defaultValue": "Palo Alto Cortex XDR (via Codeless Connector Framework)",
+              "type": "securestring",
+              "minLength": 1
+            },
+            "workspace": {
+              "defaultValue": "[parameters('workspace')]",
+              "type": "securestring"
+            },
+            "dcrConfig": {
+              "defaultValue": {
+                "dataCollectionEndpoint": "data collection Endpoint",
+                "dataCollectionRuleImmutableId": "data collection rule immutableId"
+              },
+              "type": "object"
+            },
+            "friendlyName": {
+              "defaultValue": "friendlyName",
+              "type": "securestring",
+              "minLength": 1
+            },
+            "apiUrl": {
+              "defaultValue": "apiUrl",
+              "type": "securestring",
+              "minLength": 1
+            },
+            "apiId": {
+              "defaultValue": "apiId",
+              "type": "securestring",
+              "minLength": 1
+            },
+            "apiToken": {
+              "defaultValue": "apiToken",
+              "type": "securestring",
+              "minLength": 1
+            }
+          },
+          "variables": {
+            "_dataConnectorContentIdConnections1": "[variables('_dataConnectorContentIdConnections1')]"
+          },
+          "resources": [
+            {
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', variables('_dataConnectorContentIdConnections1')))]",
+              "apiVersion": "2022-01-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+              "properties": {
+                "parentId": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectors', variables('_dataConnectorContentIdConnections1'))]",
+                "contentId": "[variables('_dataConnectorContentIdConnections1')]",
+                "kind": "ResourcesDataConnector",
+                "version": "[variables('dataConnectorCCPVersion')]",
+                "source": {
+                  "sourceId": "[variables('_solutionId')]",
+                  "name": "[variables('_solutionName')]",
+                  "kind": "Solution"
+                },
+                "author": {
+                  "name": "Microsoft"
+                },
+                "support": {
+                  "name": "Microsoft Corporation",
+                  "email": "support@microsoft.com",
+                  "tier": "Microsoft",
+                  "link": "https://support.microsoft.com"
+                }
+              }
+            },
+            {
+              "name": "[[concat(parameters('innerWorkspace'), '/Microsoft.SecurityInsights/', 'CortexXdrAgent', uniqueString(parameters('friendlyName')))]",
+              "apiVersion": "2023-02-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectors",
+              "location": "[parameters('workspace-location')]",
+              "kind": "RestApiPoller",
+              "properties": {
+                "auth": {
+                  "type": "APIKey",
+                  "ApiKey": "[[parameters('apiToken')]",
+                  "ApiKeyName": "Authorization"
+                },
+                "request": {
+                  "apiEndpoint": "[[concat(parameters('apiUrl'), '/public_api/v1/audits/agents_reports')]",
+                  "httpMethod": "POST",
+                  "queryWindowInMin": 5,
+                  "queryTimeFormat": "UnixTimestampInMills",
+                  "retryCount": 3,
+                  "timeoutInSeconds": 20,
+                  "logResponseContent": true,
+                  "headers": {
+                    "Accept": "application/json",
+                    "User-Agent": "Scuba",
+                    "x-xdr-auth-id": "[[parameters('apiId')]"
+                  },
+                  "queryParametersTemplate": "{ 'request_data': { 'filters': [ { 'field': 'timestamp', 'operator': 'gte', 'value': {_QueryWindowStartTime} },{ 'field': 'timestamp', 'operator': 'lte', 'value': {_QueryWindowEndTime} }], 'sort': { 'field': 'timestamp', 'keyword': 'desc' } } }"
+                },
+                "response": {
+                  "eventsJsonPaths": [
+                    "$.reply.data"
+                  ],
+                  "format": "json"
+                },
+                "paging": {
+                  "pagingType": "Offset",
+                  "offsetParaName": "$.request_data.search_from",
+                  "offsetEndParaName": "$.request_data.search_to",
+                  "pageSize": 100
+                },
+                "connectorDefinitionName": "CortexXDRDataConnector",
+                "dataType": "PaloAltoCortexXDR_Audit_Agent_CL",
+                "dcrConfig": {
+                  "streamName": "Custom-CortexXdrStreamAgent",
+                  "dataCollectionEndpoint": "[[parameters('dcrConfig').dataCollectionEndpoint]",
+                  "dataCollectionRuleImmutableId": "[[parameters('dcrConfig').dataCollectionRuleImmutableId]"
+                },
+                "addOnAttributes": {
+                  "friendlyName": "[[parameters('friendlyName')]"
+                }
+              }
+            },
+            {
+              "name": "[[concat(parameters('innerWorkspace'), '/Microsoft.SecurityInsights/', 'CortexXdrAlerts', uniqueString(parameters('friendlyName')))]",
+              "apiVersion": "2023-02-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectors",
+              "location": "[parameters('workspace-location')]",
+              "kind": "RestApiPoller",
+              "properties": {
+                "auth": {
+                  "type": "APIKey",
+                  "ApiKey": "[[parameters('apiToken')]",
+                  "ApiKeyName": "Authorization"
+                },
+                "request": {
+                  "apiEndpoint": "[[concat(parameters('apiUrl'), '/public_api/v1/alerts/get_alerts')]",
+                  "httpMethod": "POST",
+                  "queryWindowInMin": 5,
+                  "queryTimeFormat": "UnixTimestampInMills",
+                  "retryCount": 3,
+                  "timeoutInSeconds": 20,
+                  "logResponseContent": true,
+                  "headers": {
+                    "Accept": "application/json",
+                    "User-Agent": "Scuba",
+                    "x-xdr-auth-id": "[[parameters('apiId')]"
+                  },
+                  "queryParametersTemplate": "{ 'request_data': { 'filters': [ { 'field': 'creation_time', 'operator': 'gte', 'value': {_QueryWindowStartTime} },{ 'field': 'creation_time', 'operator': 'lte', 'value': {_QueryWindowEndTime} }], 'sort': { 'field': 'creation_time', 'keyword': 'desc' } } }"
+                },
+                "response": {
+                  "eventsJsonPaths": [
+                    "$.reply.alerts"
+                  ],
+                  "format": "json"
+                },
+                "paging": {
+                  "pagingType": "Offset",
+                  "offsetParaName": "$.request_data.search_from",
+                  "offsetEndParaName": "$.request_data.search_to",
+                  "pageSize": 100
+                },
+                "connectorDefinitionName": "CortexXDRDataConnector",
+                "dataType": "PaloAltoCortexXDR_Alerts_CL",
+                "dcrConfig": {
+                  "streamName": "Custom-CortexXdrStreamAlerts",
+                  "dataCollectionEndpoint": "[[parameters('dcrConfig').dataCollectionEndpoint]",
+                  "dataCollectionRuleImmutableId": "[[parameters('dcrConfig').dataCollectionRuleImmutableId]"
+                },
+                "addOnAttributes": {
+                  "friendlyName": "[[parameters('friendlyName')]"
+                }
+              }
+            },
+            {
+              "name": "[[concat(parameters('innerWorkspace'), '/Microsoft.SecurityInsights/', 'CortexXdrEndpoints', uniqueString(parameters('friendlyName')))]",
+              "apiVersion": "2023-02-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectors",
+              "location": "[parameters('workspace-location')]",
+              "kind": "RestApiPoller",
+              "properties": {
+                "auth": {
+                  "type": "APIKey",
+                  "ApiKey": "[[parameters('apiToken')]",
+                  "ApiKeyName": "Authorization"
+                },
+                "shouldJoinNestedData": true,
+                "joinedDataStepName": "Summary",
+                "request": {
+                  "apiEndpoint": "[[concat(parameters('apiUrl'), '/public_api/v1/endpoints/get_endpoints')]",
+                  "httpMethod": "POST",
+                  "rateLimitQPS": 1,
+                  "queryWindowInMin": 60,
+                  "queryTimeFormat": "UnixTimestampInMills",
+                  "retryCount": 3,
+                  "timeoutInSeconds": 20,
+                  "headers": {
+                    "Accept": "application/json",
+                    "User-Agent": "Scuba",
+                    "x-xdr-auth-id": "[[parameters('apiId')]"
+                  },
+                  "queryParametersTemplate": "{}"
+                },
+                "response": {
+                  "eventsJsonPaths": [
+                    "$.reply[*]"
+                  ],
+                  "format": "json"
+                },
+                "stepInfo": {
+                  "stepType": "Nested",
+                  "nextSteps": [
+                    {
+                      "stepId": "getEndpoint",
+                      "stepPlaceholdersParsingKql": "source | project record = parse_json(data) | extend record = iff(gettype(record.reply) == 'array', record.reply, record) | extend records = iff(gettype(record) == 'array', record, pack_array(record)) | mvexpand records | where isnotempty(tostring(records.agent_id)) | project endpointIds = tostring(pack_array(tostring(records.agent_id)))"
+                    }
+                  ]
+                },
+                "stepCollectorConfigs": {
+                  "getEndpoint": {
+                    "shouldJoinNestedData": true,
+                    "joinedDataStepName": "Detail",
+                    "request": {
+                      "apiEndpoint": "[[concat(parameters('apiUrl'), '/public_api/v1/endpoints/get_endpoint')]",
+                      "httpMethod": "POST",
+                      "rateLimitQPS": 1,
+                      "rateLimitConfig": {
+                        "evaluation": {
+                          "checkMode": "OnlyWhen429"
+                        },
+                        "extraction": {
+                          "source": "DefaultHeaders"
+                        },
+                        "retryStrategy": {
+                          "useResetOrRetryAfterHeaders": true
+                        }
+                      },
+                      "queryWindowInMin": 5,
+                      "retryCount": 3,
+                      "timeoutInSeconds": 20,
+                      "isPostPayloadJson": true,
+                      "headers": {
+                        "Accept": "application/json",
+                        "User-Agent": "Scuba",
+                        "Content-Type": "application/json",
+                        "x-xdr-auth-id": "[[parameters('apiId')]"
+                      },
+                      "queryParametersTemplate": "{\"request_data\":{\"filters\":[{\"field\":\"endpoint_id_list\",\"operator\":\"in\",\"value\":$endpointIds$}],\"search_from\":0,\"search_to\":100}}"
+                    },
+                    "response": {
+                      "eventsJsonPaths": [
+                        "$.reply.endpoints"
+                      ],
+                      "format": "json"
+                    }
+                  }
+                },
+                "connectorDefinitionName": "CortexXDRDataConnector",
+                "dataType": "PaloAltoCortexXDR_Endpoints_CL",
+                "dcrConfig": {
+                  "streamName": "Custom-CortexXdrStreamEndpoint",
+                  "dataCollectionEndpoint": "[[parameters('dcrConfig').dataCollectionEndpoint]",
+                  "dataCollectionRuleImmutableId": "[[parameters('dcrConfig').dataCollectionRuleImmutableId]"
+                },
+                "addOnAttributes": {
+                  "friendlyName": "[[parameters('friendlyName')]"
+                }
+              }
+            },
+            {
+              "name": "[[concat(parameters('innerWorkspace'), '/Microsoft.SecurityInsights/', 'CortexXdrIncidents', uniqueString(parameters('friendlyName')))]",
+              "apiVersion": "2023-02-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectors",
+              "location": "[parameters('workspace-location')]",
+              "kind": "RestApiPoller",
+              "properties": {
+                "auth": {
+                  "type": "APIKey",
+                  "ApiKey": "[[parameters('apiToken')]",
+                  "ApiKeyName": "Authorization"
+                },
+                "request": {
+                  "apiEndpoint": "[[concat(parameters('apiUrl'), '/public_api/v1/incidents/get_incidents')]",
+                  "httpMethod": "POST",
+                  "queryWindowInMin": 5,
+                  "queryTimeFormat": "UnixTimestampInMills",
+                  "retryCount": 3,
+                  "timeoutInSeconds": 20,
+                  "logResponseContent": true,
+                  "headers": {
+                    "Accept": "application/json",
+                    "User-Agent": "Scuba",
+                    "x-xdr-auth-id": "[[parameters('apiId')]"
+                  },
+                  "queryParametersTemplate": "{ 'request_data': { 'filters': [ { 'field': 'creation_time', 'operator': 'gte', 'value': {_QueryWindowStartTime} },{ 'field': 'creation_time', 'operator': 'lte', 'value': {_QueryWindowEndTime} }], 'sort': { 'field': 'creation_time', 'keyword': 'desc' } } }"
+                },
+                "response": {
+                  "eventsJsonPaths": [
+                    "$.reply.incidents"
+                  ],
+                  "format": "json"
+                },
+                "paging": {
+                  "pagingType": "Offset",
+                  "offsetParaName": "$.request_data.search_from",
+                  "offsetEndParaName": "$.request_data.search_to",
+                  "pageSize": 100
+                },
+                "connectorDefinitionName": "CortexXDRDataConnector",
+                "dataType": "PaloAltoCortexXDR_Incidents_CL",
+                "dcrConfig": {
+                  "streamName": "Custom-CortexXdrStreamIncidents",
+                  "dataCollectionEndpoint": "[[parameters('dcrConfig').dataCollectionEndpoint]",
+                  "dataCollectionRuleImmutableId": "[[parameters('dcrConfig').dataCollectionRuleImmutableId]"
+                },
+                "addOnAttributes": {
+                  "friendlyName": "[[parameters('friendlyName')]"
+                }
+              }
+            },
+            {
+              "name": "[[concat(parameters('innerWorkspace'), '/Microsoft.SecurityInsights/', 'CortexXdrManagement', uniqueString(parameters('friendlyName')))]",
+              "apiVersion": "2023-02-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectors",
+              "location": "[parameters('workspace-location')]",
+              "kind": "RestApiPoller",
+              "properties": {
+                "auth": {
+                  "type": "APIKey",
+                  "ApiKey": "[[parameters('apiToken')]",
+                  "ApiKeyName": "Authorization"
+                },
+                "request": {
+                  "apiEndpoint": "[[concat(parameters('apiUrl'), '/public_api/v1/audits/management_logs')]",
+                  "httpMethod": "POST",
+                  "queryWindowInMin": 5,
+                  "queryTimeFormat": "UnixTimestampInMills",
+                  "retryCount": 3,
+                  "timeoutInSeconds": 20,
+                  "logResponseContent": true,
+                  "headers": {
+                    "Accept": "application/json",
+                    "User-Agent": "Scuba",
+                    "x-xdr-auth-id": "[[parameters('apiId')]"
+                  },
+                  "queryParametersTemplate": "{ 'request_data': { 'filters': [ { 'field': 'timestamp', 'operator': 'gte', 'value': {_QueryWindowStartTime} },{ 'field': 'timestamp', 'operator': 'lte', 'value': {_QueryWindowEndTime} }], 'sort': { 'field': 'timestamp', 'keyword': 'desc' } } }"
+                },
+                "response": {
+                  "eventsJsonPaths": [
+                    "$.reply.data"
+                  ],
+                  "format": "json"
+                },
+                "paging": {
+                  "pagingType": "Offset",
+                  "offsetParaName": "$.request_data.search_from",
+                  "offsetEndParaName": "$.request_data.search_to",
+                  "pageSize": 100
+                },
+                "connectorDefinitionName": "CortexXDRDataConnector",
+                "dataType": "PaloAltoCortexXDR_Audit_Management_CL",
+                "dcrConfig": {
+                  "streamName": "Custom-CortexXdrStreamManagement",
+                  "dataCollectionEndpoint": "[[parameters('dcrConfig').dataCollectionEndpoint]",
+                  "dataCollectionRuleImmutableId": "[[parameters('dcrConfig').dataCollectionRuleImmutableId]"
+                },
+                "addOnAttributes": {
+                  "friendlyName": "[[parameters('friendlyName')]"
+                }
+              }
+            }
+          ]
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "contentProductId": "[concat(take(variables('_solutionId'), 50),'-','rdc','-', uniqueString(concat(variables('_solutionId'),'-','ResourcesDataConnector','-',variables('_dataConnectorContentIdConnections1'),'-', variables('dataConnectorCCPVersion'))))]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "version": "[variables('dataConnectorCCPVersion')]"
+      }
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentPackages",
+      "apiVersion": "2023-04-01-preview",
+      "location": "[parameters('workspace-location')]",
+      "properties": {
+        "version": "3.1.0",
+        "kind": "Solution",
+        "contentSchemaVersion": "3.0.0",
+        "displayName": "Palo Alto Cortex XDR",
+        "publisherDisplayName": "Microsoft Sentinel, Microsoft Corporation",
+        "descriptionHtml": "<p><strong>Note:</strong> Please refer to the following before installing the solution:</p>\n<p>• Review the solution <a href=\"https://github.com/Azure/Azure-Sentinel/tree/master/Solutions/Palo%20Alto%20Cortex%20XDR/ReleaseNotes.md\">Release Notes</a></p>\n<p>• There may be <a href=\"https://aka.ms/sentinelsolutionsknownissues\">known issues</a> pertaining to this Solution, please refer to them before installing.</p>\n<p>The <a href=\"https://cortex-docs.paloaltonetworks.com/xdr-3-api/get-started-with-cortex-xdr-apis\">Palo Alto Cortex XDR</a> data connector allows ingesting logs from the Palo Alto Cortex XDR API into Microsoft Sentinel. The data connector is built on Microsoft Sentinel Codeless Connector Platform. It uses the Palo Alto Cortex XDR API to fetch agents, alerts, incidents, management and endpoint logs and it supports DCR-based <a href=\"https://docs.microsoft.com/azure/azure-monitor/logs/custom-logs-overview\">ingestion time transformations</a> that parses the received security data into a custom table, thus resulting in better performance.</p>\n<p><strong>Data Connectors:</strong> 1, <strong>Parsers:</strong> 1, <strong>Analytic Rules:</strong> 3</p>\n<p><a href=\"https://aka.ms/azuresentinel\">Learn more about Microsoft Sentinel</a> | <a href=\"https://aka.ms/azuresentinelsolutionsdoc\">Learn more about Solutions</a></p>\n",
+        "contentKind": "Solution",
+        "contentProductId": "[variables('_solutioncontentProductId')]",
+        "id": "[variables('_solutioncontentProductId')]",
+        "icon": "<img src=\"https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Logos/CortexXDR_Logo.svg\" width=\"75px\" height=\"75px\">",
+        "contentId": "[variables('_solutionId')]",
+        "parentId": "[variables('_solutionId')]",
+        "source": {
+          "kind": "Solution",
+          "name": "Palo Alto Cortex XDR",
+          "sourceId": "[variables('_solutionId')]"
+        },
+        "author": {
+          "name": "Microsoft"
+        },
+        "support": {
+          "name": "Microsoft Corporation",
+          "email": "support@microsoft.com",
+          "tier": "Microsoft",
+          "link": "https://support.microsoft.com"
+        },
+        "dependencies": {
+          "operator": "AND",
+          "criteria": [
+            {
+              "kind": "AnalyticsRule",
+              "contentId": "[variables('analyticRuleObject1')._analyticRulecontentId1]",
+              "version": "[variables('analyticRuleObject1').analyticRuleVersion1]"
+            },
+            {
+              "kind": "AnalyticsRule",
+              "contentId": "[variables('analyticRuleObject2')._analyticRulecontentId2]",
+              "version": "[variables('analyticRuleObject2').analyticRuleVersion2]"
+            },
+            {
+              "kind": "AnalyticsRule",
+              "contentId": "[variables('analyticRuleObject3')._analyticRulecontentId3]",
+              "version": "[variables('analyticRuleObject3').analyticRuleVersion3]"
+            },
+            {
+              "kind": "Parser",
+              "contentId": "[variables('parserObject1').parserContentId1]",
+              "version": "[variables('parserObject1').parserVersion1]"
+            },
+            {
+              "kind": "DataConnector",
+              "contentId": "[variables('_dataConnectorContentIdConnections1')]",
+              "version": "[variables('dataConnectorCCPVersion')]"
+            }
+          ]
+        },
+        "firstPublishDate": "2024-12-07",
+        "providers": [
+          "Palo Alto"
+        ],
+        "categories": {
+          "domains": [
+            "Security - Threat Protection"
+          ]
+        }
+      },
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/', variables('_solutionId'))]"
+    }
+  ],
+  "outputs": {}
+}

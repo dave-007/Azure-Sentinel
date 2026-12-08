@@ -1,0 +1,96 @@
+{
+    "name": "PaloAltoCortexXDR_Endpoints_CL",
+    "type": "Microsoft.OperationalInsights/workspaces/tables",
+    "apiVersion": "2022-10-01",
+    "tags": {
+        "StreamName": "Custom-CortexXdrStreamEndpoint"
+    },
+    "properties": {
+        "schema": {
+            "name": "PaloAltoCortexXDR_Endpoints_CL",
+            "description": "Palo Alto Cortex XDR logs",
+            "columns": [
+                {
+                    "name": "TimeGenerated",
+                    "type": "datetime",
+                    "isDefaultDisplay": true
+                },
+                {
+                    "name": "ConnectorName",
+                    "type": "string",
+                    "description": "Connector name"
+                },
+                {
+                    "name": "AgentId",
+                    "type": "string",
+                    "description": "Agent id"
+                },
+                {
+                    "name": "AgentStatus",
+                    "type": "string",
+                    "description": "Agent status"
+                },
+                {
+                    "name": "OperationalStatus",
+                    "type": "string",
+                    "description": "Operational status"
+                },
+                {
+                    "name": "HostName",
+                    "type": "string",
+                    "description": "Host name"
+                },
+                {
+                    "name": "AgentType",
+                    "type": "string",
+                    "description": "Agent type"
+                },
+                {
+                    "name": "IpAddress",
+                    "type": "dynamic",
+                    "description": "Ip address"
+                },
+                {
+                    "name": "LastSeen",
+                    "type": "datetime",
+                    "description": "Last seen"
+                },
+                {
+                    "name": "Tags",
+                    "type": "dynamic",
+                    "description": "Tags"
+                },
+                {
+                    "name": "Users",
+                    "type": "dynamic",
+                    "description": "Users"
+                },
+                {
+                    "name": "LastOriginIp",
+                    "type": "string",
+                    "description": "Last origin ip"
+                },
+                {
+                    "name": "EndpointVersion",
+                    "type": "string",
+                    "description": "Endpoint version"
+                },
+                {
+                    "name": "OsType",
+                    "type": "string",
+                    "description": "Os type"
+                },
+                {
+                    "name": "OsVersion",
+                    "type": "string",
+                    "description": "Os version"
+                },
+                {
+                    "name": "MacAddress",
+                    "type": "dynamic",
+                    "description": "Mac address"
+                }
+            ]
+        }
+    }
+}

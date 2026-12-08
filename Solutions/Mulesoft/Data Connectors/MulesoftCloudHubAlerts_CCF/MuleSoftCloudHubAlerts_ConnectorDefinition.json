@@ -1,0 +1,350 @@
+{
+  "name": "MulesoftCloudhubConnector",
+  "apiVersion": "2025-07-01-preview",
+  "type": "Microsoft.SecurityInsights/dataConnectorDefinitions",
+  "location": "{{location}}",
+  "kind": "Customizable",
+  "properties": {
+    "connectorUiConfig": {
+      "id": "MulesoftCloudhubConnector",
+      "title": "Mulesoft CloudHub Alerts Connector (via Codeless Connector Framework)",
+      "publisher": "Microsoft",
+      "descriptionMarkdown": "Collect MuleSoft CloudHub 1.0 or CloudHub 2.0 alert configuration snapshots into Microsoft Sentinel using Connected App OAuth2. Select the CloudHub deployment platform for each connection. CloudHub 1.0 uses the CloudHub API and requires CloudHub 1.0 entitlement; CloudHub 2.0 uses the organization/environment-scoped AMC Application Manager API. API version v2 does not identify the CloudHub deployment platform. Both platforms write to MulesoftCloudhubAlerts_CL, with CloudHubVersion set to 1.0 or 2.0. The connector polls every 24 hours and may collect unchanged configurations again; it does not collect fired-alert history, application logs or on-premises Runtime Manager alerts. The MuleSoftCloudhub parser also retains access to historical data in the former 2.0 table. See the [CloudHub API](https://docs.mulesoft.com/cloudhub/cloudhub-api), [AMC API](https://dev-portal.mulesoft.com/apis/amc-application-manager.html) and [Connected App setup](https://docs.mulesoft.com/access-management/creating-connected-apps-dev).",
+      "graphQueriesTableName": "MulesoftCloudhubAlerts_CL",
+      "graphQueries": [
+        {
+          "metricName": "Alert configurations received",
+          "legend": "Mulesoft CloudHub Alerts",
+          "baseQuery": "MulesoftCloudhubAlerts_CL"
+        },
+        {
+          "metricName": "Critical alerts",
+          "legend": "Critical Alerts",
+          "baseQuery": "MulesoftCloudhubAlerts_CL | where Severity == 'CRITICAL'"
+        },
+        {
+          "metricName": "Error alerts",
+          "legend": "Error Alerts",
+          "baseQuery": "MulesoftCloudhubAlerts_CL | where Severity == 'ERROR'"
+        },
+        {
+          "metricName": "System alerts",
+          "legend": "System Alerts",
+          "baseQuery": "MulesoftCloudhubAlerts_CL | where IsSystem == true"
+        }
+      ],
+      "sampleQueries": [
+        {
+          "description": "All Mulesoft CloudHub alerts",
+          "query": "MuleSoftCloudhub\n| sort by TimeGenerated desc"
+        },
+        {
+          "description": "Get sample of 20 alert records",
+          "query": "MuleSoftCloudhub\n| take 20"
+        },
+        {
+          "description": "Summary by alert severity level",
+          "query": "MuleSoftCloudhub\n| summarize count() by EventSeverity"
+        },
+        {
+          "description": "Summary by alert name",
+          "query": "MuleSoftCloudhub\n| summarize count() by EventResult"
+        },
+        {
+          "description": "Recently ingested CloudHub 2.0 alert configurations",
+          "query": "MulesoftCloudhubAlerts_CL\n| where ingestion_time() > ago(2d)\n| where CloudHubVersion == '2.0'\n| project TimeGenerated, CloudHubVersion, OrganizationId, EnvironmentId, Id, Name, Severity, ProductName"
+        },
+        {
+          "description": "Latest CloudHub 2.0 configuration per alert",
+          "query": "MulesoftCloudhubAlerts_CL\n| where CloudHubVersion == '2.0'\n| summarize arg_max(ingestion_time(), *) by CloudHubVersion, OrganizationId, EnvironmentId, Id"
+        },
+        {
+          "description": "Deduplicate repeated CloudHub alert revisions (last 24 hours)",
+          "query": "let alerts = MulesoftCloudhubAlerts_CL | where ingestion_time() > ago(24h) | extend CloudHubVersion = coalesce(tostring(column_ifexists('CloudHubVersion', '')), '1.0');\nunion\n(alerts | where isnotempty(Id) and isnotnull(LastModified) | summarize arg_max(ingestion_time(), *) by CloudHubVersion, OrganizationId, EnvironmentId, Id, CreatedAt, LastModified, Name, Severity, ProductName, Enabled, IsSystem, _ConditionKey = tostring(Condition), _ActionsKey = tostring(Actions) | project-away _ConditionKey, _ActionsKey),\n(alerts | where isempty(Id) or isnull(LastModified))"
+        }
+      ],
+      "dataTypes": [
+        {
+          "name": "MulesoftCloudhubAlerts_CL",
+          "lastDataReceivedQuery": "MulesoftCloudhubAlerts_CL\n| summarize Time = max(ingestion_time())\n| where isnotempty(Time)"
+        }
+      ],
+      "connectivityCriteria": [
+        {
+          "type": "HasDataConnectors"
+        },
+        {
+          "type": "IsConnectedQuery",
+          "value": [
+            "MulesoftCloudhubAlerts_CL | where ingestion_time() > ago(2d) | take 1"
+          ]
+        }
+      ],
+      "availability": {
+        "isPreview": false,
+        "status": 1
+      },
+      "permissions": {
+        "resourceProvider": [
+          {
+            "provider": "Microsoft.OperationalInsights/workspaces",
+            "permissionsDisplayText": "Read and Write permissions are required.",
+            "providerDisplayName": "Workspace",
+            "scope": "Workspace",
+            "requiredPermissions": {
+              "write": true,
+              "read": true,
+              "delete": true,
+              "action": false
+            }
+          }
+        ],
+        "customs": [
+          {
+            "name": "Mulesoft CloudHub API access",
+            "description": "Access to the selected CloudHub deployment platform and Read Alerts permission for the target business group/environment are required. CloudHub 1.0 additionally requires CloudHub 1.0 entitlement. Both platforms use Connected App OAuth2 with an app that acts on its own behalf, not environment client credentials. CloudHub 2.0 also requires the organization/business group ID."
+          }
+        ]
+      },
+      "instructionSteps": [
+        {
+          "title": "Configuration",
+          "description": "This connector supports MuleSoft CloudHub 1.0 and CloudHub 2.0.",
+          "instructions": [
+            {
+              "type": "Markdown",
+              "parameters": {
+                "content": "## Prerequisites\r\n\r\n1. Choose the **CloudHub deployment platform** used by the environment, not the API version. Customers with both platforms can create separate connections for each.\r\n2. Both platforms use **Connected App OAuth2**. Create a Connected App under **Access Management > Connected Apps** with **App acts on its own behalf (client credentials)**. Grant **Runtime Manager > Read Alerts** for the target business group and environment. Use its client ID and secret, not an Anypoint username/password or the environment's client credentials.\r\n3. **CloudHub 1.0** requires CloudHub 1.0 entitlement.\r\n4. **CloudHub 2.0** also requires the ID of the organization/business group owning the environment. It uses the AMC API, not `/cloudhub/api/v2/alerts`.\r\n5. Find the environment ID under **Access Management > Business Groups > Environments**. The environment and business group must match the app's Read Alerts scope.\r\n\r\nSee [Connected App setup](https://docs.mulesoft.com/access-management/creating-connected-apps-dev)."
+              }
+            },
+            {
+              "type": "InfoMessage",
+              "parameters": {
+                "text": "Both platforms provide alert configuration snapshots, not fired-alert history. Select the platform that owns the environment. CloudHub 2.0-only access does not enable the CloudHub 1.0 API.",
+                "visible": true,
+                "inline": false
+              }
+            },
+            {
+              "type": "DataConnectorsGrid",
+              "parameters": {
+                "mapping": [
+                  {
+                    "columnName": "Connection Alias",
+                    "columnValue": "properties.addOnAttributes.connectionAlias"
+                  },
+                  {
+                    "columnName": "CloudHub Platform",
+                    "columnValue": "properties.addOnAttributes.cloudHubVersion"
+                  },
+                  {
+                    "columnName": "Environment ID",
+                    "columnValue": "properties.addOnAttributes.environmentId"
+                  },
+                  {
+                    "columnName": "Stream Type",
+                    "columnValue": "properties.addOnAttributes.streamType"
+                  },
+                  {
+                    "columnName": "Base URL",
+                    "columnValue": "properties.addOnAttributes.mulesoftBaseUrl"
+                  }
+                ],
+                "menuItems": [
+                  "DeleteConnector"
+                ]
+              }
+            },
+            {
+              "type": "ContextPane",
+              "parameters": {
+                "label": "Add Connection",
+                "title": "Add Mulesoft CloudHub Connection",
+                "subtitle": "Configure a connection to a Mulesoft CloudHub environment",
+                "contextPaneType": "DataConnectorsContextPane",
+                "instructionSteps": [
+                  {
+                    "title": "Base Configuration",
+                    "description": "Configure your Mulesoft CloudHub API connection",
+                    "instructions": [
+                      {
+                        "type": "Markdown",
+                        "parameters": {
+                          "content": "### Connection Settings"
+                        }
+                      },
+                      {
+                        "type": "Textbox",
+                        "parameters": {
+                          "label": "Connection Alias",
+                          "placeholder": "e.g., US-Production",
+                          "type": "text",
+                          "name": "connectionAlias",
+                          "validations": {
+                            "required": true
+                          }
+                        }
+                      },
+                      {
+                        "type": "InfoMessage",
+                        "parameters": {
+                          "text": "Enter a unique alias to identify this connection. Use descriptive names like 'US-Production', 'EU-Staging', etc.",
+                          "visible": true,
+                          "inline": true
+                        }
+                      },
+                      {
+                        "type": "Textbox",
+                        "parameters": {
+                          "label": "Mulesoft API Base URL",
+                          "placeholder": "https://anypoint.mulesoft.com",
+                          "type": "url",
+                          "name": "mulesoftBaseUrl",
+                          "validations": {
+                            "required": true
+                          }
+                        }
+                      },
+                      {
+                        "type": "InfoMessage",
+                        "parameters": {
+                          "text": "Enter the regional Anypoint Platform HTTPS origin hosting your organization, such as https://anypoint.mulesoft.com or https://eu1.anypoint.mulesoft.com. The connector resolves the selected platform's API and OAuth token endpoint on this origin. An existing /cloudhub/api suffix also works. Do not enter an application URL or a custom proxy path. Other control planes require separate compatibility validation.",
+                          "visible": true,
+                          "inline": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "title": "CloudHub Platform",
+                    "description": "Select the platform to display its required connection fields",
+                    "instructions": [
+                      {
+                        "type": "Radio",
+                        "parameters": {
+                          "title": "CloudHub deployment platform",
+                          "name": "cloudHubVersion",
+                          "validations": {
+                            "required": true
+                          },
+                          "options": [
+                            {
+                              "label": "CloudHub 1.0",
+                              "value": "1.0",
+                              "instructions": [
+                                {
+                                  "type": "InfoMessage",
+                                  "parameters": {
+                                    "text": "Requires CloudHub 1.0 entitlement. Uses /cloudhub/api/v2/alerts and stores snapshots in MulesoftCloudhubAlerts_CL with CloudHubVersion = 1.0.",
+                                    "visible": true,
+                                    "inline": true
+                                  }
+                                },
+                                {
+                                  "type": "Textbox",
+                                  "parameters": {
+                                    "label": "Application Name Filter",
+                                    "placeholder": "Optional CloudHub 1.0 application filter",
+                                    "type": "text",
+                                    "name": "applicationName",
+                                    "validations": {
+                                      "required": false
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "label": "CloudHub 2.0",
+                              "value": "2.0",
+                              "instructions": [
+                                {
+                                  "type": "InfoMessage",
+                                  "parameters": {
+                                    "text": "Uses the AMC Application Manager API and stores snapshots in MulesoftCloudhubAlerts_CL with CloudHubVersion = 2.0. The CloudHub 1.0 application filter does not apply.",
+                                    "visible": true,
+                                    "inline": true
+                                  }
+                                },
+                                {
+                                  "type": "Textbox",
+                                  "parameters": {
+                                    "label": "Organization / Business Group ID",
+                                    "placeholder": "Business group UUID that owns the environment",
+                                    "type": "text",
+                                    "name": "organizationId",
+                                    "validations": {
+                                      "required": true
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "title": "Connected App Authentication",
+                    "description": "Both CloudHub platforms use OAuth2 client credentials",
+                    "instructions": [
+                      {
+                        "type": "Textbox",
+                        "parameters": {
+                          "label": "Connected App Client ID",
+                          "placeholder": "Client ID from Access Management > Connected Apps",
+                          "type": "text",
+                          "name": "clientId",
+                          "validations": {
+                            "required": true
+                          }
+                        }
+                      },
+                      {
+                        "type": "Textbox",
+                        "parameters": {
+                          "label": "Connected App Client Secret",
+                          "placeholder": "Connected App secret value",
+                          "type": "password",
+                          "name": "clientSecret",
+                          "validations": {
+                            "required": true
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "title": "Environment Configuration",
+                    "description": "Configure the CloudHub environment to monitor",
+                    "instructions": [
+                      {
+                        "type": "Markdown",
+                        "parameters": {
+                          "content": "### Environment Settings"
+                        }
+                      },
+                      {
+                        "type": "Textbox",
+                        "parameters": {
+                          "label": "Environment ID",
+                          "placeholder": "CloudHub Environment ID (found in Anypoint Platform)",
+                          "type": "text",
+                          "name": "environmentId",
+                          "validations": {
+                            "required": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

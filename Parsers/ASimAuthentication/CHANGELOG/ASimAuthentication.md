@@ -1,5 +1,73 @@
 # Changelog for ASimAuthentication.yaml
 
+## Version 0.2.30
+
+- (2026-10-27) Add the Salesforce Real-Time Event Monitoring Authentication parser. - [PR #15437](https://github.com/Azure/Azure-Sentinel/pull/15437)
+
+## Version 0.2.29
+
+- (2026-10-23) Add the CrowdStrike Falcon Data Replicator Authentication parser, including disable-watchlist and pack parameter support. - [PR #15415](https://github.com/Azure/Azure-Sentinel/pull/15415)
+
+## Version 0.2.28
+
+- (2026-10-13) Add the Okta Auth0 Authentication parser. [PR #15254](https://github.com/Azure/Azure-Sentinel/pull/15254)
+
+## Version 0.2.27
+
+- (2026-10-08) Corrected the Fortinet FortiGate, CrowdStrike Falcon Host, and Illumio SaaS Core parser disable watchlist keys - [PR #15291](https://github.com/Azure/Azure-Sentinel/pull/15291)
+
+## Version 0.2.26
+
+- (2026-10-07) Add the Zscaler ZPA Authentication parser. [PR #15241](https://github.com/Azure/Azure-Sentinel/pull/15241)
+
+## Version 0.2.25
+
+- (2026-10-05) Add the CyberArk Audit Authentication parser. - [PR #15262](https://github.com/Azure/Azure-Sentinel/pull/15262)
+
+## Version 0.2.24
+
+- (2026-09-30) Add the Salesforce Login History Authentication parser. [PR #15225](https://github.com/Azure/Azure-Sentinel/pull/15225)
+
+## Version 0.2.23
+
+- (2026-09-25) Add the Aruba Networks ClearPass Authentication parser. - [PR #15192](https://github.com/Azure/Azure-Sentinel/pull/15192)
+
+## Version 0.2.22
+
+- (2026-09-24) Add the Oracle OCI Authentication parser. - [PR #15122](https://github.com/Azure/Azure-Sentinel/pull/15122)
+
+## Version 0.2.21
+
+- (2026-09-17) Add the Wiz Cloud Authentication parser. - [PR #15016](https://github.com/Azure/Azure-Sentinel/pull/15016)
+
+## Version 0.2.20
+
+- (2026-09-14) Add the Alibaba Cloud ActionTrail Authentication parser. - [PR #15120](https://github.com/Azure/Azure-Sentinel/pull/15120)
+
+## Version 0.2.19
+
+- (2026-07-16) Add the Palo Alto Prisma Cloud Compute Authentication parser.
+
+## Version 0.2.18
+
+- (2026-07-16) Add parser Google Workspace Logins Authentication - [PR #14638](https://github.com/Azure/Azure-Sentinel/pull/14638)
+
+## Version 0.2.17
+
+- (2026-06-29) Add parser Cisco FTD/Firepower from Syslog - [PR #14581](https://github.com/Azure/Azure-Sentinel/pull/14581)
+
+## Version 0.2.16
+
+- (2026-06-03) Add pack parameter to updated Salesforce Service Cloud parser - [PR #14215](https://github.com/Azure/Azure-Sentinel/pull/14215)
+
+## Version 0.2.15
+
+- (2026-04-13) ASIM Authentication Parser for VMware ESXi - [PR #13989](https://github.com/Azure/Azure-Sentinel/pull/13989)
+
+## Version 0.2.14
+
+- (2026-04-29) Add parser Cisco DNAC events from Syslog - [PR #14135](https://github.com/Azure/Azure-Sentinel/pull/14135)
+
 ## Version 0.2.13
 
 - (2026-04-09) Add parser Cisco ISE administrator events from Syslog by AMA - [PR #13909](https://github.com/Azure/Azure-Sentinel/pull/13909)
@@ -62,4 +130,3 @@
 ## Version 0.0
 
 - (2021-06-17) First commit - take 2 - [PR #2553](https://github.com/Azure/Azure-Sentinel/pull/2553)
-
